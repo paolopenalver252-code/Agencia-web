@@ -1,30 +1,35 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { Search, Layers, Cog, LineChart } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Glow } from "@/components/effects/glow";
 import { PulseConnector } from "@/components/ui/pulse-connector";
-import {
-  revealUp,
-  viewportOnce,
-  SPRING_LIGHT,
-  SPRING_MEDIUM,
-  SPRING_HEAVY,
-  EASE_SIGNATURE,
-} from "@/lib/motion";
-import { useScene, useLayer } from "@/lib/parallax";
+import { revealUp, EASE_SIGNATURE, SPRING_LIGHT, SPRING_MEDIUM, SPRING_HEAVY } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useParallaxLayer } from "@/lib/gsap-scene";
 import { cn } from "@/lib/utils";
 
-const iconActivate: Variants = {
-  dim: { borderColor: "var(--color-border)", boxShadow: "0 0 0 rgba(79,209,224,0)" },
-  active: {
-    borderColor: "var(--color-border-accent)",
-    boxShadow: "0 0 24px -6px rgba(79,209,224,0.5)",
-    transition: { duration: 0.9, delay: 0.3, ease: EASE_SIGNATURE },
-  },
-};
+function activateIcon(el: HTMLElement, reducedMotion: boolean) {
+  if (reducedMotion) {
+    return gsap.set(el, { borderColor: "var(--color-border-accent)", boxShadow: "0 0 24px -6px rgba(79,209,224,0.5)" });
+  }
+  return gsap.fromTo(
+    el,
+    { borderColor: "var(--color-border)", boxShadow: "0 0 0 rgba(79,209,224,0)" },
+    {
+      borderColor: "var(--color-border-accent)",
+      boxShadow: "0 0 24px -6px rgba(79,209,224,0.5)",
+      duration: 0.9,
+      delay: 0.3,
+      ease: EASE_SIGNATURE,
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    }
+  );
+}
 
 const STEPS = [
   {
@@ -58,15 +63,36 @@ const STEPS = [
 ];
 
 export function Process() {
-  const { ref, progress } = useScene<HTMLElement>();
+  const ref = useRef<HTMLElement>(null);
 
   // Each ghost numeral drifts at its own speed — literal slow/medium/fast
   // depth layers, so the columns never feel like one flat plane.
-  const depth0 = useLayer(progress, 30, SPRING_LIGHT);
-  const depth1 = useLayer(progress, 90, SPRING_HEAVY);
-  const depth2 = useLayer(progress, 55, SPRING_MEDIUM);
-  const depth3 = useLayer(progress, 110, SPRING_HEAVY);
-  const depths = [depth0, depth1, depth2, depth3];
+  const numeral0Ref = useRef<HTMLSpanElement>(null);
+  const numeral1Ref = useRef<HTMLSpanElement>(null);
+  const numeral2Ref = useRef<HTMLSpanElement>(null);
+  const numeral3Ref = useRef<HTMLSpanElement>(null);
+  const numeralRefs = [numeral0Ref, numeral1Ref, numeral2Ref, numeral3Ref];
+
+  useParallaxLayer(ref, numeral0Ref, 30, SPRING_LIGHT);
+  useParallaxLayer(ref, numeral1Ref, 90, SPRING_HEAVY);
+  useParallaxLayer(ref, numeral2Ref, 55, SPRING_MEDIUM);
+  useParallaxLayer(ref, numeral3Ref, 110, SPRING_HEAVY);
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (!gridRef.current) return;
+      gridRef.current.querySelectorAll<HTMLElement>("[data-reveal-card]").forEach((card, i) => {
+        revealUp(card, { delay: i * 0.05, reducedMotion });
+      });
+      gridRef.current.querySelectorAll<HTMLElement>("[data-reveal-icon]").forEach((icon) => {
+        activateIcon(icon, reducedMotion);
+      });
+    },
+    { dependencies: [reducedMotion] }
+  );
 
   return (
     <section
@@ -85,34 +111,28 @@ export function Process() {
           className="mx-auto"
         />
 
-        <div className="grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-4">
+        <div ref={gridRef} className="grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-4">
           {STEPS.map((step, i) => (
-            <motion.div
+            <div
               key={step.n}
-              variants={revealUp(i * 0.05)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
+              data-reveal-card
               className={cn("relative flex flex-col gap-6", step.offset)}
             >
-              <motion.span
+              <span
+                ref={numeralRefs[i]}
                 aria-hidden
-                style={{ y: depths[i] }}
                 className="font-display pointer-events-none absolute -top-16 -left-2 select-none text-[128px] leading-none text-transparent opacity-80 [-webkit-text-stroke:1px_var(--color-border-strong)] md:text-[150px]"
               >
                 {step.n}
-              </motion.span>
+              </span>
 
               <div className="relative flex flex-col gap-5 pt-20 md:pt-24">
-                <motion.span
-                  variants={iconActivate}
-                  initial="dim"
-                  whileInView="active"
-                  viewport={viewportOnce}
+                <span
+                  data-reveal-icon
                   className="flex size-12 items-center justify-center rounded-2xl border bg-surface-900/60 text-accent-400"
                 >
                   <step.icon className="size-5" />
-                </motion.span>
+                </span>
                 <h3 className="font-display text-[22px] text-fg">{step.title}</h3>
                 <p className="max-w-[30ch] text-[15px] leading-[1.75] text-fg-muted">
                   {step.text}
@@ -124,7 +144,7 @@ export function Process() {
                   <PulseConnector length={40} delay={i * 0.3} />
                 </div>
               )}
-            </motion.div>
+            </div>
           ))}
         </div>
       </Container>

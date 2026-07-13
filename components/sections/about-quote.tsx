@@ -1,20 +1,29 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Container } from "@/components/ui/container";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, viewportOnce } from "@/lib/motion";
+import { revealUp } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function AboutQuote() {
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (quoteRef.current) revealUp(quoteRef.current, { reducedMotion });
+    },
+    { dependencies: [reducedMotion] }
+  );
+
   return (
     <section className="relative flex flex-col justify-center overflow-hidden py-32 md:py-48 lg:min-h-[90vh]">
       <Glow position="top-center" size="lg" tone="faint" />
       <Container>
-        <motion.blockquote
-          variants={revealUp()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
+        <blockquote
+          ref={quoteRef}
           className="mx-auto flex max-w-[880px] flex-col items-center gap-9 text-center"
         >
           <p className="font-display text-[30px] font-normal italic leading-[1.3] text-fg sm:text-[40px] md:text-[48px]">
@@ -25,7 +34,7 @@ export function AboutQuote() {
           <footer className="font-mono text-[12px] uppercase tracking-[0.16em] text-fg-faint">
             — Equipo POTENARIS
           </footer>
-        </motion.blockquote>
+        </blockquote>
       </Container>
     </section>
   );

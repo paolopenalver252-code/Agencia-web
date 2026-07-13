@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Fraunces } from "next/font/google";
-import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CursorGlow } from "@/components/effects/cursor-glow";
 import { Atmosphere } from "@/components/effects/atmosphere";
+import { ScrollProvider } from "@/components/core/scroll-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -64,13 +64,13 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-void">
-        <MotionConfig reducedMotion="user">
+        <ScrollProvider>
           <Atmosphere />
           <CursorGlow />
           <Navbar />
           <main className="relative z-10 flex-1">{children}</main>
           <Footer />
-        </MotionConfig>
+        </ScrollProvider>
       </body>
     </html>
   );

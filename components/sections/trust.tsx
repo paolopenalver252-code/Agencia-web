@@ -1,11 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, staggerContainer, viewportOnce, SPRING_HEAVY } from "@/lib/motion";
-import { useScene, useLayer } from "@/lib/parallax";
+import { staggerReveal, revealUp, SPRING_HEAVY } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useParallaxLayer } from "@/lib/gsap-scene";
 
 const CAPABILITIES = [
   "SEO local sanitario",
@@ -17,17 +19,35 @@ const CAPABILITIES = [
 ];
 
 export function Trust() {
-  const { ref, progress } = useScene<HTMLElement>();
-  const glowY = useLayer(progress, 140, SPRING_HEAVY);
+  const ref = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useParallaxLayer(ref, glowRef, 140, SPRING_HEAVY);
+
+  useGSAP(
+    () => {
+      if (pillsRef.current) {
+        staggerReveal(pillsRef.current, pillsRef.current.querySelectorAll("[data-reveal]"), {
+          stagger: 0.05,
+          reducedMotion,
+        });
+      }
+      if (quoteRef.current) revealUp(quoteRef.current, { reducedMotion });
+    },
+    { dependencies: [reducedMotion] }
+  );
 
   return (
     <section
       ref={ref}
       className="relative flex flex-col justify-center overflow-hidden py-32 md:py-48 lg:min-h-[135vh]"
     >
-      <motion.div style={{ y: glowY }}>
+      <div ref={glowRef}>
         <Glow position="center-right" size="xl" />
-      </motion.div>
+      </div>
       <Container className="flex flex-col gap-24 md:gap-32">
         <SectionHeading
           layout="split"
@@ -37,31 +57,19 @@ export function Trust() {
           description="No trabajamos con restaurantes, inmobiliarias ni comercio electrónico. Solo con centros de bienestar, clínicas privadas y profesionales de la salud — y esa especialización es, precisamente, la razón por la que el sistema funciona."
         />
 
-        <motion.div
-          variants={staggerContainer(0.05)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="flex flex-wrap gap-3 lg:ml-[10%]"
-        >
+        <div ref={pillsRef} className="flex flex-wrap gap-3 lg:ml-[10%]">
           {CAPABILITIES.map((c) => (
-            <motion.span
+            <span
               key={c}
-              variants={revealUp()}
+              data-reveal
               className="rounded-full border border-border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-fg-muted"
             >
               {c}
-            </motion.span>
+            </span>
           ))}
-        </motion.div>
+        </div>
 
-        <motion.blockquote
-          variants={revealUp()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="relative flex flex-col gap-8 lg:ml-[18%] lg:mt-8"
-        >
+        <blockquote ref={quoteRef} className="relative flex flex-col gap-8 lg:ml-[18%] lg:mt-8">
           <p className="font-display max-w-[24ch] text-[34px] font-normal italic leading-[1.15] text-fg sm:text-[46px] md:text-[60px] lg:text-[68px]">
             Un sistema de crecimiento no promete magia. Promete claridad: qué
             está funcionando, qué no, y qué hacer a continuación.
@@ -70,7 +78,7 @@ export function Trust() {
             <span className="h-px w-10 bg-border" />
             — Equipo POTENARIS
           </footer>
-        </motion.blockquote>
+        </blockquote>
       </Container>
     </section>
   );

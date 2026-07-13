@@ -1,11 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { X, Check } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, staggerContainer, viewportOnce } from "@/lib/motion";
+import { staggerReveal } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const NOT = [
   "Diseñadores freelance que entregan una web y desaparecen",
@@ -20,6 +22,28 @@ const ARE = [
 ];
 
 export function AboutPositioning() {
+  const notRef = useRef<HTMLDivElement>(null);
+  const areRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (notRef.current) {
+        staggerReveal(notRef.current, notRef.current.querySelectorAll("[data-reveal]"), {
+          stagger: 0.08,
+          reducedMotion,
+        });
+      }
+      if (areRef.current) {
+        staggerReveal(areRef.current, areRef.current.querySelectorAll("[data-reveal]"), {
+          stagger: 0.08,
+          reducedMotion,
+        });
+      }
+    },
+    { dependencies: [reducedMotion] }
+  );
+
   return (
     <section className="relative overflow-hidden py-32 md:py-48">
       <Glow position="top-right" size="lg" tone="faint" />
@@ -33,41 +57,32 @@ export function AboutPositioning() {
         />
 
         <div className="grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-10">
-          <motion.div
-            variants={staggerContainer(0.08)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            className="flex flex-col gap-7 border-t border-border pt-8"
-          >
+          <div ref={notRef} className="flex flex-col gap-7 border-t border-border pt-8">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-faint">
               No somos
             </span>
             {NOT.map((item) => (
-              <motion.div key={item} variants={revealUp()} className="flex items-start gap-3">
+              <div key={item} data-reveal className="flex items-start gap-3">
                 <X className="mt-0.5 size-4 shrink-0 text-fg-faint" />
                 <p className="max-w-[34ch] text-[16px] leading-[1.7] text-fg-muted">{item}</p>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={staggerContainer(0.08)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
+          <div
+            ref={areRef}
             className="glass-panel bg-noise flex flex-col gap-7 rounded-[28px] p-9 md:mt-14 md:p-11"
           >
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-400">
               Somos
             </span>
             {ARE.map((item) => (
-              <motion.div key={item} variants={revealUp()} className="flex items-start gap-3">
+              <div key={item} data-reveal className="flex items-start gap-3">
                 <Check className="mt-0.5 size-4 shrink-0 text-accent-400" />
                 <p className="max-w-[34ch] text-[16px] leading-[1.7] text-fg">{item}</p>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </Container>
     </section>

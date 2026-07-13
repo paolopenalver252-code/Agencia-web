@@ -1,16 +1,27 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { Check } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, staggerContainer, viewportOnce, SPRING_MEDIUM } from "@/lib/motion";
+import { revealUp, staggerReveal, SPRING_MEDIUM } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { SERVICE_LEVELS } from "@/lib/services";
 import { cn } from "@/lib/utils";
 import { useRef } from "react";
+
+// Four fixed thresholds evenly spaced along the rail — each node "wakes up"
+// as the scroll-driven light reaches it.
+const ACTIVATION_THRESHOLDS: [number, number][] = [
+  [0.03, 0.14],
+  [0.28, 0.39],
+  [0.53, 0.64],
+  [0.78, 0.89],
+];
 
 function CardOrPlain({
   featured,
@@ -33,23 +44,63 @@ function CardOrPlain({
 
 export function ValueLadder() {
   const railRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: railProgress } = useScroll({
-    target: railRef,
-    offset: ["start center", "end center"],
-  });
-  const reduced = useReducedMotion();
-  const railFill = useSpring(
-    railProgress,
-    reduced ? { stiffness: 1000, damping: 100, mass: 0.1 } : SPRING_MEDIUM
+  const railFillRef = useRef<HTMLDivElement>(null);
+  const activationRefs = [
+    useRef<HTMLSpanElement>(null),
+    useRef<HTMLSpanElement>(null),
+    useRef<HTMLSpanElement>(null),
+    useRef<HTMLSpanElement>(null),
+  ];
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (railRef.current) {
+        railRef.current.querySelectorAll<HTMLElement>("[data-reveal-level]").forEach((el) => {
+          revealUp(el, { reducedMotion });
+        });
+      }
+      if (ctaRef.current) {
+        staggerReveal(ctaRef.current, ctaRef.current.querySelectorAll("[data-reveal]"), {
+          reducedMotion,
+        });
+      }
+    },
+    { dependencies: [reducedMotion] }
   );
 
-  // Each node "wakes up" as the light reaches it — four fixed thresholds
-  // evenly spaced along the rail, one per level.
-  const active0 = useTransform(railProgress, [0.03, 0.14], [0, 1]);
-  const active1 = useTransform(railProgress, [0.28, 0.39], [0, 1]);
-  const active2 = useTransform(railProgress, [0.53, 0.64], [0, 1]);
-  const active3 = useTransform(railProgress, [0.78, 0.89], [0, 1]);
-  const activation = [active0, active1, active2, active3];
+  // Rail fill + node activations share one scroll-driven timeline so they
+  // stay perfectly in sync — the fill's scaleY and each ring's opacity are
+  // both just positions within the same 0..1 progress, matching Framer's
+  // single shared railProgress value feeding both.
+  useGSAP(
+    () => {
+      if (!railRef.current || !railFillRef.current) return;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: railRef.current,
+          start: "top center",
+          end: "bottom center",
+          // Framer's reduced-motion path here doesn't disable the tie to
+          // scroll, it just removes the spring lag — scrub:true is GSAP's
+          // "follow scroll immediately, no smoothing" equivalent.
+          scrub: reducedMotion ? true : SPRING_MEDIUM.scrub,
+        },
+      });
+      tl.fromTo(railFillRef.current, { scaleY: 0 }, { scaleY: 1, ease: "none", duration: 1 }, 0);
+      activationRefs.forEach((elRef, i) => {
+        if (!elRef.current) return;
+        const [t0, t1] = ACTIVATION_THRESHOLDS[i];
+        tl.fromTo(elRef.current, { opacity: 0 }, { opacity: 1, ease: "none", duration: t1 - t0 }, t0);
+      });
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      };
+    },
+    { dependencies: [reducedMotion] }
+  );
 
   return (
     <section id="sistema" className="relative overflow-hidden py-32 md:py-48">
@@ -70,20 +121,17 @@ export function ValueLadder() {
             className="absolute left-[19px] top-3 bottom-3 hidden w-px bg-border md:block"
           />
           {/* the light that travels down it as you scroll through the system */}
-          <motion.div
+          <div
+            ref={railFillRef}
             aria-hidden
-            style={{ scaleY: railFill }}
             className="absolute left-[19px] top-3 bottom-3 hidden w-px origin-top bg-gradient-to-b from-accent-400 to-accent-600 shadow-[0_0_12px_rgba(79,209,224,0.6)] md:block"
           />
 
           {SERVICE_LEVELS.map((level, i) => (
-            <motion.div
+            <div
               key={level.id}
               id={level.id}
-              variants={revealUp()}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
+              data-reveal-level
               className={cn(
                 "relative grid grid-cols-1 gap-6 py-12 transition-colors duration-500 md:grid-cols-[40px_1fr] md:gap-10 md:py-16",
                 i !== SERVICE_LEVELS.length - 1 && "border-b border-border",
@@ -101,9 +149,9 @@ export function ValueLadder() {
                 >
                   {level.n}
                   {!level.featured && (
-                    <motion.span
+                    <span
+                      ref={activationRefs[i]}
                       aria-hidden
-                      style={{ opacity: activation[i] }}
                       className="absolute inset-0 rounded-full border border-accent-400 shadow-[var(--shadow-glow-accent)]"
                     />
                   )}
@@ -155,27 +203,24 @@ export function ValueLadder() {
                   </div>
                 </div>
               </CardOrPlain>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <motion.div
-          variants={staggerContainer()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
+        <div
+          ref={ctaRef}
           className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-surface-900/40 p-8 md:flex-row md:items-center md:p-10"
         >
-          <motion.p variants={revealUp()} className="max-w-[46ch] text-[16px] text-fg-muted">
+          <p data-reveal className="max-w-[46ch] text-[16px] text-fg-muted">
             ¿No sabe en qué nivel empezar? La auditoría se lo dice con datos, no con
             suposiciones.
-          </motion.p>
-          <motion.div variants={revealUp()}>
+          </p>
+          <div data-reveal>
             <Button href="/servicios" variant="secondary" icon>
               Ver todos los servicios
             </Button>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </Container>
     </section>
   );

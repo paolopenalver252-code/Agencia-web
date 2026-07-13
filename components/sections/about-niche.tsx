@@ -1,12 +1,24 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, viewportOnce } from "@/lib/motion";
+import { revealUp } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function AboutNiche() {
+  const textRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (textRef.current) revealUp(textRef.current, { reducedMotion });
+    },
+    { dependencies: [reducedMotion] }
+  );
+
   return (
     <section className="relative overflow-hidden border-t border-border py-32 md:py-48">
       <Glow position="top-left" size="md" tone="faint" />
@@ -16,13 +28,7 @@ export function AboutNiche() {
           eyebrow="Por qué un solo sector"
           title="La especialización no es una limitación. Es la ventaja."
         />
-        <motion.div
-          variants={revealUp()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="flex flex-col gap-6 text-[17px] leading-[1.75] text-fg-muted"
-        >
+        <div ref={textRef} className="flex flex-col gap-6 text-[17px] leading-[1.75] text-fg-muted">
           <p>
             Un centro de bienestar no compite igual que un restaurante. Un paciente no
             reserva una consulta igual que compra un producto online. Por eso trabajamos
@@ -38,7 +44,7 @@ export function AboutNiche() {
             Esa especialización es, precisamente, la razón por la que el sistema
             funciona donde una agencia generalista no llega.
           </p>
-        </motion.div>
+        </div>
       </Container>
     </section>
   );

@@ -1,10 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { AmbientBackground } from "@/components/effects/ambient-background";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { staggerContainer, revealUp } from "@/lib/motion";
+import { staggerReveal } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function PageHero({
   eyebrow,
@@ -17,38 +19,49 @@ export function PageHero({
   description?: React.ReactNode;
   align?: "left" | "center";
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (!rootRef.current) return;
+      staggerReveal(rootRef.current, rootRef.current.querySelectorAll("[data-reveal]"), {
+        stagger: 0.1,
+        delayChildren: 0.05,
+        reducedMotion,
+        immediate: true,
+      });
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
+
   return (
     <section className="relative flex min-h-[74vh] flex-col justify-end overflow-hidden pt-40 pb-24 md:pb-32">
       <AmbientBackground variant="hero" />
       <Container>
-        <motion.div
-          variants={staggerContainer(0.1, 0.05)}
-          initial="hidden"
-          animate="visible"
+        <div
+          ref={rootRef}
           className={
             align === "center"
               ? "mx-auto flex max-w-[820px] flex-col items-center gap-7 text-center"
               : "flex max-w-[720px] flex-col items-start gap-7"
           }
         >
-          <motion.div variants={revealUp()}>
+          <div data-reveal>
             <Eyebrow>{eyebrow}</Eyebrow>
-          </motion.div>
-          <motion.h1
-            variants={revealUp()}
+          </div>
+          <h1
+            data-reveal
             className="font-display max-w-[15ch] text-[44px] font-normal leading-[1.0] text-fg sm:text-[60px] md:text-[76px]"
           >
             {title}
-          </motion.h1>
+          </h1>
           {description && (
-            <motion.p
-              variants={revealUp()}
-              className="max-w-[44ch] text-[17px] leading-[1.75] text-fg-muted"
-            >
+            <p data-reveal className="max-w-[44ch] text-[17px] leading-[1.75] text-fg-muted">
               {description}
-            </motion.p>
+            </p>
           )}
-        </motion.div>
+        </div>
       </Container>
     </section>
   );

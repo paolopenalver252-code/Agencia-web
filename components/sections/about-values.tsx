@@ -1,10 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Glow } from "@/components/effects/glow";
-import { revealUp, viewportOnce } from "@/lib/motion";
+import { revealUp } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 const VALUES = [
@@ -35,6 +37,18 @@ const VALUES = [
 ];
 
 export function AboutValues() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (!gridRef.current) return;
+      const cards = gridRef.current.querySelectorAll<HTMLElement>("[data-reveal]");
+      cards.forEach((card, i) => revealUp(card, { delay: i * 0.06, reducedMotion }));
+    },
+    { dependencies: [reducedMotion] }
+  );
+
   return (
     <section className="relative overflow-hidden border-t border-border py-32 md:py-48">
       <Glow position="bottom-right" size="md" tone="faint" />
@@ -46,20 +60,17 @@ export function AboutValues() {
           title="Cuatro principios que no negociamos."
           className="mx-auto"
         />
-        <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
-          {VALUES.map((v, i) => (
-            <motion.div
+        <div ref={gridRef} className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
+          {VALUES.map((v) => (
+            <div
               key={v.n}
-              variants={revealUp(i * 0.06)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
+              data-reveal
               className={cn("flex flex-col gap-4 border-t border-border pt-6", v.offset)}
             >
               <span className="font-mono text-[12px] text-accent-400">{v.n}</span>
               <h3 className="font-display text-[19px] text-fg">{v.title}</h3>
               <p className="text-[14px] leading-[1.65] text-fg-muted">{v.text}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </Container>

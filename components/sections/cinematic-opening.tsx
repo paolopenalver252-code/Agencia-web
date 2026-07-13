@@ -1,10 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
 import { Button } from "@/components/ui/button";
+import { EASE_SIGNATURE } from "@/lib/gsap";
 
 const SESSION_KEY = "potenaris-intro-seen-v1";
+
+// Cubic-bezier curves used only in this file's choreography — exact ports
+// of the same control points the Framer Motion version used.
+const EASE_CINEMATIC_EXIT =
+  typeof window !== "undefined"
+    ? CustomEase.create("cinematicExit", "M0,0 C0.65,0 0.35,1 1,1")
+    : "power2.inOut";
+const EASE_CONVERGE =
+  typeof window !== "undefined"
+    ? CustomEase.create("cinematicConverge", "M0,0 C0.55,0 1,0.45 1,1")
+    : "power2.in";
 
 // Exact Hero copy, split into words so the accent segment ("llena la
 // agenda") can keep its styling while every character still animates in
@@ -71,6 +85,8 @@ function getServerSnapshot(): "playing" | "dismissed" {
 // Particle network — a canvas, not DOM nodes. ~55 nodes arranged as a
 // deliberate lattice (never a sphere, never noise), rotating slowly on a
 // simple perspective projection so it reads as real 3D depth without WebGL.
+// Entirely hand-rolled rAF physics, independent of any animation library —
+// out of scope for the Framer→GSAP migration.
 // ---------------------------------------------------------------------------
 
 type Particle = {
@@ -292,8 +308,33 @@ function layoutHeadline() {
 const HEADLINE_LAYOUT = layoutHeadline();
 
 function GeneratedHeadline({ startDelay }: { startDelay: number }) {
+  const rootRef = useRef<HTMLHeadingElement>(null);
+
+  useGSAP(
+    () => {
+      if (!rootRef.current) return;
+      const chars = rootRef.current.querySelectorAll("[data-char]");
+      gsap.fromTo(
+        chars,
+        { autoAlpha: 0, y: 10, filter: "blur(6px)" },
+        {
+          autoAlpha: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 0.4,
+          delay: (i: number) => startDelay + i * 0.022,
+          ease: EASE_SIGNATURE,
+        }
+      );
+    },
+    []
+  );
+
   return (
-    <h1 className="font-display text-[38px] font-normal leading-[1.08] tracking-[-0.02em] text-fg sm:text-[54px] md:text-[68px] lg:text-[80px]">
+    <h1
+      ref={rootRef}
+      className="font-display text-[38px] font-normal leading-[1.08] tracking-[-0.02em] text-fg sm:text-[54px] md:text-[68px] lg:text-[80px]"
+    >
       {HEADLINE_LAYOUT.map((word, wi) => (
         <span
           key={wi}
@@ -302,19 +343,9 @@ function GeneratedHeadline({ startDelay }: { startDelay: number }) {
           }`}
         >
           {word.chars.map(({ ch, index }) => (
-            <motion.span
-              key={index}
-              initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                duration: 0.4,
-                delay: startDelay + index * 0.022,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="inline-block"
-            >
+            <span key={index} data-char className="inline-block">
               {ch}
-            </motion.span>
+            </span>
           ))}
           {wi < HEADLINE_LAYOUT.length - 1 ? " " : ""}
         </span>
@@ -324,68 +355,114 @@ function GeneratedHeadline({ startDelay }: { startDelay: number }) {
 }
 
 function GeneratedSubtitle({ delay }: { delay: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!ref.current) return;
+      gsap.fromTo(
+        ref.current,
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", duration: 1.1, delay, ease: EASE_CINEMATIC_EXIT }
+      );
+    },
+    []
+  );
+
   return (
-    <motion.div
-      initial={{ clipPath: "inset(0 100% 0 0)" }}
-      animate={{ clipPath: "inset(0 0% 0 0)" }}
-      transition={{ duration: 1.1, delay, ease: [0.65, 0, 0.35, 1] }}
-      className="relative"
-    >
+    <div ref={ref} className="relative">
       <p className="max-w-[46ch] text-[15px] leading-[1.7] text-fg-muted sm:text-[17px]">
         {SUBTITLE}
       </p>
-    </motion.div>
+    </div>
   );
 }
 
 function ConvergingCta({ delay }: { delay: number }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonWrapRef = useRef<HTMLDivElement>(null);
   const offsets = [
     { x: -90, y: -40 },
     { x: 100, y: -30 },
     { x: -70, y: 45 },
     { x: 85, y: 50 },
   ];
+
+  useGSAP(
+    () => {
+      if (!rootRef.current || !buttonWrapRef.current) return;
+      const dots = rootRef.current.querySelectorAll<HTMLElement>("[data-dot]");
+      gsap.fromTo(
+        dots,
+        { x: (i: number) => offsets[i].x, y: (i: number) => offsets[i].y, opacity: 0 },
+        {
+          x: 0,
+          y: 0,
+          keyframes: { "0%": { opacity: 0 }, "50%": { opacity: 1 }, "100%": { opacity: 0 } },
+          duration: 0.55,
+          delay: (i: number) => delay + i * 0.04,
+          ease: EASE_CONVERGE,
+        }
+      );
+
+      gsap.fromTo(
+        buttonWrapRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, delay: delay + 0.5, ease: EASE_SIGNATURE }
+      );
+      gsap.fromTo(
+        buttonWrapRef.current,
+        { scale: 0.3 },
+        { scale: 1, duration: 0.5, delay: delay + 0.5, ease: EASE_SIGNATURE }
+      );
+      gsap.fromTo(
+        buttonWrapRef.current,
+        { boxShadow: "0 0 0px rgba(79,209,224,0)" },
+        {
+          keyframes: {
+            "0%": { boxShadow: "0 0 0px rgba(79,209,224,0)" },
+            "50%": { boxShadow: "0 0 46px rgba(79,209,224,0.85)" },
+            "100%": { boxShadow: "0 0 0px rgba(79,209,224,0)" },
+          },
+          duration: 1.1,
+          delay: delay + 0.5,
+          ease: "power1.out",
+        }
+      );
+    },
+    []
+  );
+
   return (
-    <div className="relative mt-2 inline-flex items-center justify-center">
-      {offsets.map((o, i) => (
-        <motion.span
+    <div ref={rootRef} className="relative mt-2 inline-flex items-center justify-center">
+      {offsets.map((_, i) => (
+        <span
           key={i}
+          data-dot
           aria-hidden
           className="pointer-events-none absolute size-1 rounded-full bg-accent-300"
-          initial={{ x: o.x, y: o.y, opacity: 0 }}
-          animate={{ x: 0, y: 0, opacity: [0, 1, 0] }}
-          transition={{ duration: 0.55, delay: delay + i * 0.04, ease: [0.55, 0, 1, 0.45] }}
         />
       ))}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-          boxShadow: [
-            "0 0 0px rgba(79,209,224,0)",
-            "0 0 46px rgba(79,209,224,0.85)",
-            "0 0 0px rgba(79,209,224,0)",
-          ],
-        }}
-        transition={{
-          opacity: { duration: 0.4, delay: delay + 0.5, ease: [0.16, 1, 0.3, 1] },
-          scale: { duration: 0.5, delay: delay + 0.5, ease: [0.16, 1, 0.3, 1] },
-          boxShadow: { duration: 1.1, delay: delay + 0.5, ease: "easeOut" },
-        }}
-        className="rounded-full"
-      >
+      <div ref={buttonWrapRef} className="rounded-full">
         <Button href="/contacto" size="lg" icon>
           Reservar mi auditoría
         </Button>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
 
-function OpeningScene({ onDismiss }: { onDismiss: () => void }) {
+function OpeningScene({
+  dismissed,
+  onDismiss,
+  onExitComplete,
+}: {
+  dismissed: boolean;
+  onDismiss: () => void;
+  onExitComplete: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -422,15 +499,30 @@ function OpeningScene({ onDismiss }: { onDismiss: () => void }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Exit: AnimatePresence's job replaced with a GSAP tween whose onComplete
+  // is the sole trigger for the parent's actual unmount — the exit visual
+  // always finishes before the component leaves the tree.
+  useGSAP(
+    () => {
+      if (!dismissed || !containerRef.current) return;
+      gsap.to(containerRef.current, {
+        opacity: 0,
+        filter: "blur(18px)",
+        scale: 1.03,
+        duration: 1.1,
+        ease: EASE_CINEMATIC_EXIT,
+        onComplete: onExitComplete,
+      });
+    },
+    { dependencies: [dismissed] }
+  );
+
   return (
-    <motion.div
+    <div
       ref={containerRef}
       role="dialog"
       aria-label="Presentación de POTENARIS"
       aria-modal="true"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: "blur(18px)", scale: 1.03 }}
-      transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
       className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-void"
     >
       <canvas ref={canvasRef} className="absolute inset-0" aria-hidden />
@@ -458,17 +550,29 @@ function OpeningScene({ onDismiss }: { onDismiss: () => void }) {
         Saltar intro →
       </button>
       <style>{`@keyframes skip-fade-in { to { opacity: 0.55; } }`}</style>
-    </motion.div>
+    </div>
   );
 }
 
 export function CinematicOpening() {
   const decision = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const playing = decision === "playing";
+  const [mounted, setMounted] = useState(playing);
+
+  // Adjusted during render (React's documented pattern for derived-state
+  // resets, same as navbar.tsx's route-change handling) rather than in an
+  // effect, so it never causes an extra committed render.
+  if (playing && !mounted) {
+    setMounted(true);
+  }
+
+  if (!mounted) return null;
 
   return (
-    <AnimatePresence>
-      {playing && <OpeningScene key="opening" onDismiss={dismiss} />}
-    </AnimatePresence>
+    <OpeningScene
+      dismissed={!playing}
+      onDismiss={dismiss}
+      onExitComplete={() => setMounted(false)}
+    />
   );
 }

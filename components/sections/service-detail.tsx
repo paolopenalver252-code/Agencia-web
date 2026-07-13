@@ -1,16 +1,29 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Check } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { LiveDot } from "@/components/ui/live-dot";
-import { revealUp, revealScale, viewportOnce } from "@/lib/motion";
+import { revealUp, revealScale } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { ServiceLevel } from "@/lib/services";
 
 export function ServiceDetail({ level, index }: { level: ServiceLevel; index: number }) {
   const reversed = index % 2 === 1;
+  const textRef = useRef<HTMLDivElement>(null);
+  const glyphRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (textRef.current) revealUp(textRef.current, { reducedMotion });
+      if (glyphRef.current) revealScale(glyphRef.current, { delay: 0.1, reducedMotion });
+    },
+    { dependencies: [reducedMotion] }
+  );
 
   return (
     <section
@@ -18,13 +31,7 @@ export function ServiceDetail({ level, index }: { level: ServiceLevel; index: nu
       className="relative scroll-mt-28 overflow-hidden border-t border-border py-28 md:py-40"
     >
       <Container className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-24">
-        <motion.div
-          variants={revealUp()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className={cn("flex flex-col gap-6", reversed && "lg:order-2")}
-        >
+        <div ref={textRef} className={cn("flex flex-col gap-6", reversed && "lg:order-2")}>
           <div className="flex items-center gap-3">
             <span
               className={cn(
@@ -77,20 +84,17 @@ export function ServiceDetail({ level, index }: { level: ServiceLevel; index: nu
               {level.ctaLabel}
             </Button>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={revealScale(0.1)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
+        <div
+          ref={glyphRef}
           className={cn(
             "relative flex aspect-[4/3.4] items-center justify-center",
             reversed && "lg:order-1"
           )}
         >
           <LevelGlyph n={level.n} featured={level.featured} />
-        </motion.div>
+        </div>
       </Container>
     </section>
   );

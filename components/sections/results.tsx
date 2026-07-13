@@ -1,21 +1,26 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Repeat2, HeartHandshake } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { Glow } from "@/components/effects/glow";
 import { LiveDot } from "@/components/ui/live-dot";
-import { revealUp, viewportOnce, SPRING_HEAVY } from "@/lib/motion";
-import { useScene, useLayer } from "@/lib/parallax";
+import { revealUp, SPRING_HEAVY } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useParallaxLayer } from "@/lib/gsap-scene";
 
 function StatText({
   icon: Icon,
   title,
   text,
 }: {
-  icon: React.ElementType;
+  // Bounded to a component type (icons are always components here, never a
+  // raw JSX intrinsic tag) rather than React.ElementType — avoids colliding
+  // with @react-three/fiber's global JSX.IntrinsicElements augmentation.
+  icon: React.ComponentType<{ className?: string }>;
   title: string;
   text: string;
 }) {
@@ -71,8 +76,30 @@ function Stat({
 }
 
 export function Results() {
-  const { ref, progress } = useScene<HTMLElement>();
-  const glowY = useLayer(progress, 100, SPRING_HEAVY);
+  const ref = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useParallaxLayer(ref, glowRef, 100, SPRING_HEAVY);
+
+  useGSAP(
+    () => {
+      if (!gridRef.current) return;
+      const delays: Record<string, number> = {
+        big: 0,
+        minus65: 0.08,
+        ninety2: 0.14,
+        repeat: 0.1,
+        heart: 0.16,
+      };
+      gridRef.current.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+        const key = el.dataset.reveal!;
+        revealUp(el, { delay: delays[key], reducedMotion });
+      });
+    },
+    { dependencies: [reducedMotion] }
+  );
 
   return (
     <section
@@ -80,9 +107,9 @@ export function Results() {
       id="resultados"
       className="relative overflow-hidden py-32 md:py-48"
     >
-      <motion.div style={{ y: glowY }}>
+      <div ref={glowRef}>
         <Glow position="top-left" size="lg" />
-      </motion.div>
+      </div>
       <Container className="flex flex-col gap-20 md:gap-24">
         <SectionHeading
           layout="split"
@@ -92,77 +119,50 @@ export function Results() {
           description="Cada nivel del sistema está diseñado para producir un efecto concreto en el negocio, no solo una mejora estética en su presencia digital."
         />
 
-        <div className="flex flex-col gap-5">
+        <div ref={gridRef} className="flex flex-col gap-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <motion.div
-              variants={revealUp()}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
-            >
+            <div data-reveal="big">
               <Stat
                 big
                 value="+180%"
                 title="Más reservas online en 90 días"
                 text="Más visibilidad local, más consultas entrantes y más reservas confirmadas — sin depender de quién le recomiende."
               />
-            </motion.div>
+            </div>
 
             <div className="flex flex-col gap-5">
-              <motion.div
-                variants={revealUp(0.08)}
-                initial="hidden"
-                whileInView="visible"
-                viewport={viewportOnce}
-                className="flex-1"
-              >
+              <div data-reveal="minus65" className="flex-1">
                 <Stat
                   value="−65%"
                   title="Menos trabajo manual"
                   text="Recordatorios, confirmaciones y reservas gestionadas por el sistema, no por usted."
                 />
-              </motion.div>
-              <motion.div
-                variants={revealUp(0.14)}
-                initial="hidden"
-                whileInView="visible"
-                viewport={viewportOnce}
-                className="flex-1"
-              >
+              </div>
+              <div data-reveal="ninety2" className="flex-1">
                 <Stat
                   value="92%"
                   title="Renovación del sistema mensual"
                   text="La mayoría de nuestros clientes escala del Nivel 3 al Nivel 4 en menos de seis meses."
                 />
-              </motion.div>
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <motion.div
-              variants={revealUp(0.1)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
-            >
+            <div data-reveal="repeat">
               <StatText
                 icon={Repeat2}
                 title="Ingresos más predecibles"
                 text="Deja de depender de meses buenos y meses flojos: el sistema genera un flujo constante de nuevas reservas."
               />
-            </motion.div>
-            <motion.div
-              variants={revealUp(0.16)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
-            >
+            </div>
+            <div data-reveal="heart">
               <StatText
                 icon={HeartHandshake}
                 title="Más pacientes recurrentes"
                 text="La reputación cuidada y el seguimiento automático convierten visitas puntuales en pacientes habituales."
               />
-            </motion.div>
+            </div>
           </div>
         </div>
       </Container>

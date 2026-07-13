@@ -1,8 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import { Mail, MessageCircle, MapPin } from "lucide-react";
-import { revealUp, staggerContainer, viewportOnce } from "@/lib/motion";
+import { staggerReveal } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const STEPS = [
   {
@@ -28,27 +30,35 @@ const CHANNELS = [
 ];
 
 export function ContactInfo() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (!rootRef.current) return;
+      staggerReveal(rootRef.current, rootRef.current.querySelectorAll("[data-reveal]"), {
+        stagger: 0.08,
+        reducedMotion,
+      });
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
+
   return (
-    <motion.div
-      variants={staggerContainer(0.08)}
-      initial="hidden"
-      whileInView="visible"
-      viewport={viewportOnce}
-      className="flex flex-col gap-12"
-    >
+    <div ref={rootRef} className="flex flex-col gap-12">
       <div className="flex flex-col gap-8">
         {STEPS.map((s) => (
-          <motion.div key={s.n} variants={revealUp()} className="flex gap-5">
+          <div key={s.n} data-reveal className="flex gap-5">
             <span className="font-mono text-[12px] text-fg-faint">{s.n}</span>
             <div className="flex flex-col gap-1.5">
               <h3 className="text-[15px] font-medium text-fg">{s.title}</h3>
               <p className="max-w-[36ch] text-[14px] leading-[1.6] text-fg-muted">{s.text}</p>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
-      <motion.div variants={revealUp()} className="flex flex-col gap-4 border-t border-border pt-8">
+      <div data-reveal className="flex flex-col gap-4 border-t border-border pt-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-faint">
           Contacto directo
         </p>
@@ -70,7 +80,7 @@ export function ContactInfo() {
           </span>
           Trabajamos de forma remota con clínicas de toda España
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

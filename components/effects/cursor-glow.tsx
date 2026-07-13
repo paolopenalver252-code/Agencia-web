@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useSyncExternalStore } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 
 const QUERY = "(hover: hover) and (pointer: fine)";
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
@@ -31,33 +32,33 @@ function getServerSnapshot() {
  */
 export function CursorGlow() {
   const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const x = useMotionValue(-400);
-  const y = useMotionValue(-400);
-  const sx = useSpring(x, { stiffness: 60, damping: 22, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 60, damping: 22, mass: 0.6 });
+  const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!enabled) return;
+  useGSAP(
+    () => {
+      if (!ref.current || !enabled) return;
+      gsap.set(ref.current, { x: -400, y: -400, xPercent: -50, yPercent: -50 });
+      const quickX = gsap.quickTo(ref.current, "x", { duration: 0.6, ease: "power2.out" });
+      const quickY = gsap.quickTo(ref.current, "y", { duration: 0.6, ease: "power2.out" });
 
-    function handleMove(e: MouseEvent) {
-      x.set(e.clientX);
-      y.set(e.clientY);
-    }
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, [enabled, x, y]);
+      function handleMove(e: MouseEvent) {
+        quickX(e.clientX);
+        quickY(e.clientY);
+      }
+      window.addEventListener("mousemove", handleMove);
+      return () => window.removeEventListener("mousemove", handleMove);
+    },
+    { dependencies: [enabled] }
+  );
 
   if (!enabled) return null;
 
   return (
-    <motion.div
+    <div
+      ref={ref}
       aria-hidden
       className="pointer-events-none fixed left-0 top-0 z-0 h-[600px] w-[600px] rounded-full mix-blend-screen"
       style={{
-        x: sx,
-        y: sy,
-        translateX: "-50%",
-        translateY: "-50%",
         background:
           "radial-gradient(circle, rgba(79,209,224,0.05) 0%, rgba(79,209,224,0) 70%)",
       }}

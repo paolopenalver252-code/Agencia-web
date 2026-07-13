@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { Logo } from "@/components/layout/logo";
 import { NAV_LINKS, CTA_LABEL, CTA_HREF } from "@/components/layout/nav-links";
 import { Button } from "@/components/ui/button";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { EASE_SIGNATURE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { scrollY } = useScroll();
   const pathname = usePathname();
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const bar1Ref = useRef<HTMLSpanElement>(null);
+  const bar2Ref = useRef<HTMLSpanElement>(null);
+  const bar3Ref = useRef<HTMLSpanElement>(null);
 
   // Close the mobile menu when the route changes — adjusted during render
   // (React's documented pattern for derived-state resets) rather than in an
@@ -25,9 +32,14 @@ export function Navbar() {
     setOpen(false);
   }
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 32);
-  });
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 32);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
@@ -36,23 +48,55 @@ export function Navbar() {
     };
   }, [open]);
 
+  useGSAP(
+    () => {
+      if (!wrapRef.current || !navRef.current) return;
+      gsap.to(wrapRef.current, {
+        marginTop: scrolled ? 12 : 0,
+        paddingLeft: scrolled ? 8 : 0,
+        paddingRight: scrolled ? 8 : 0,
+        duration: 0.6,
+        ease: EASE_SIGNATURE,
+        overwrite: "auto",
+      });
+      gsap.to(navRef.current, {
+        height: scrolled ? 62 : 84,
+        borderRadius: scrolled ? 20 : 0,
+        duration: 0.6,
+        ease: EASE_SIGNATURE,
+        overwrite: "auto",
+      });
+    },
+    { dependencies: [scrolled] }
+  );
+
+  useGSAP(
+    () => {
+      if (!bar1Ref.current || !bar2Ref.current || !bar3Ref.current) return;
+      gsap.to(bar1Ref.current, {
+        rotate: open ? 45 : 0,
+        y: open ? 6 : 0,
+        duration: 0.35,
+        ease: EASE_SIGNATURE,
+        overwrite: "auto",
+      });
+      gsap.to(bar2Ref.current, { opacity: open ? 0 : 1, duration: 0.2, overwrite: "auto" });
+      gsap.to(bar3Ref.current, {
+        rotate: open ? -45 : 0,
+        y: open ? -6 : 0,
+        duration: 0.35,
+        ease: EASE_SIGNATURE,
+        overwrite: "auto",
+      });
+    },
+    { dependencies: [open] }
+  );
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <motion.div
-        animate={{
-          marginTop: scrolled ? 12 : 0,
-          paddingLeft: scrolled ? 8 : 0,
-          paddingRight: scrolled ? 8 : 0,
-        }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-auto max-w-[1280px] px-6 md:px-10 lg:px-16"
-      >
-        <motion.nav
-          animate={{
-            height: scrolled ? 62 : 84,
-            borderRadius: scrolled ? 20 : 0,
-          }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      <div ref={wrapRef} className="mx-auto max-w-[1280px] px-6 md:px-10 lg:px-16">
+        <nav
+          ref={navRef}
           className={cn(
             "relative flex items-center justify-between border border-transparent px-5 transition-colors duration-500 md:px-6",
             scrolled && "glass-nav border-border shadow-[0_10px_40px_-14px_rgba(2,6,16,0.6)]"
@@ -97,26 +141,14 @@ export function Navbar() {
             onClick={() => setOpen((v) => !v)}
             className="relative flex size-9 flex-col items-center justify-center gap-[5px] md:hidden"
           >
-            <motion.span
-              animate={{ rotate: open ? 45 : 0, y: open ? 6 : 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="h-px w-5 bg-fg"
-            />
-            <motion.span
-              animate={{ opacity: open ? 0 : 1 }}
-              transition={{ duration: 0.2 }}
-              className="h-px w-5 bg-fg"
-            />
-            <motion.span
-              animate={{ rotate: open ? -45 : 0, y: open ? -6 : 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="h-px w-5 bg-fg"
-            />
+            <span ref={bar1Ref} className="h-px w-5 bg-fg" />
+            <span ref={bar2Ref} className="h-px w-5 bg-fg" />
+            <span ref={bar3Ref} className="h-px w-5 bg-fg" />
           </button>
-        </motion.nav>
-      </motion.div>
+        </nav>
+      </div>
 
-      <AnimatePresence>{open && <MobileMenu />}</AnimatePresence>
+      <MobileMenu open={open} />
     </header>
   );
 }
