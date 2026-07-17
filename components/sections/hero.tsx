@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Container } from "@/components/ui/container";
 import { HeroSystem } from "@/components/sections/hero-system";
-import { EASE_SIGNATURE, SPRING_LIGHT, SPRING_HEAVY } from "@/lib/gsap";
+import { HeroEnergyGlow } from "@/components/sections/hero-energy-glow";
+import { EASE_SIGNATURE, EASE_SOFT, EASE_OUT, SPRING_LIGHT, SPRING_HEAVY, lightSweep } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { energyBus } from "@/lib/energy-events";
 
 const TRUST = [
   { value: "6 años", label: "en marketing sanitario" },
@@ -28,13 +30,32 @@ const HeroScene = dynamic(() => import("@/scenes/hero-scene"), { ssr: false });
 // The opening sequence: light first, then the message wakes up one line at
 // a time. Slower and quieter than a normal section reveal — this is the
 // only scene in the product that gets to take its time.
-const WAKE = {
-  eyebrow: 1.0,
-  headline: 1.2,
-  deck: 1.7,
-  ctas: 1.9,
-  trust: 2.1,
+//
+// Cinematic Engine, Module 7: the headline itself is no longer a single
+// block — it's a ~2s internal stagger across 3 groups (see
+// HEADLINE_STAGGER/HEADLINE_DURATION below), so everything after it shifts
+// later to respect "subtitle begins only after the headline has almost
+// completed" and "the CTA appears last."
+//
+// Hero Intro Redesign: the environment now gets a full brand moment before
+// any value-prop text — a centered "POTENARIS / AI Growth Systems"
+// wordmark holds the screen while the 3D scene wakes up, then dissolves
+// into the existing headline sequence below (unchanged internally, just
+// shifted later). See WORDMARK for its own timing.
+const WORDMARK = {
+  in: 2.0,
+  outStart: 6.0,
+  outDuration: 0.9,
 };
+const WAKE = {
+  eyebrow: 6.1,
+  headline: 6.4,
+  deck: 8.0,
+  ctas: 8.8,
+  trust: 9.3,
+};
+const HEADLINE_STAGGER = 0.35;
+const HEADLINE_GROUP_DURATION = 1.0;
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -42,8 +63,19 @@ export function Hero() {
   const particleRef = useRef<HTMLSpanElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
 
+  const canvasWrapperRef = useRef<HTMLDivElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const headlineWrap1Ref = useRef<HTMLSpanElement>(null);
+  const headlineWrap2Ref = useRef<HTMLSpanElement>(null);
+  const headlineWrap3Ref = useRef<HTMLSpanElement>(null);
+  const headlineGroup1Ref = useRef<HTMLSpanElement>(null);
+  const headlineGroup2Ref = useRef<HTMLSpanElement>(null);
+  const headlineGroup3Ref = useRef<HTMLSpanElement>(null);
+  const headlineSweep1Ref = useRef<HTMLSpanElement>(null);
+  const headlineSweep2Ref = useRef<HTMLSpanElement>(null);
+  const headlineSweep3Ref = useRef<HTMLSpanElement>(null);
   const deckRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
   const trustRef = useRef<HTMLDivElement>(null);
@@ -108,31 +140,116 @@ export function Hero() {
   }, []);
 
   // One-shot wake sequence — mount reveals, not scroll-triggered.
+  //
+  // Cinematic Engine, Module 7: the headline is no longer one block fading
+  // in — it's 3 staggered groups (opacity + small y + blur reduction +
+  // letter-spacing normalization + subtle scale), each with a faint light
+  // sweep passing across it, "as if the system is generating the message."
+  // The subtitle follows with a softer, lower-intensity reveal once the
+  // headline is almost settled, and the CTA arrives last, its own reveal
+  // ending in the same brief glow Module 6 uses for a pulse arriving at it
+  // (`energyBus`) — one shared effect, two legitimate triggers.
+  //
+  // Cinematic Engine, Module 10: the Canvas wrapper gets a quick,
+  // bulletproof opacity fade-in first (`canvasWrapperRef`) -- "background
+  // becomes visible" -- resolving before the slower, more choreographed
+  // light/particle/Growth-Core fade (driven by useHeroOpeningProgress,
+  // inside the 3D layer itself) finishes, so nothing pops in unstyled.
   useGSAP(
     () => {
+      const headlineWraps = [headlineWrap1Ref.current, headlineWrap2Ref.current, headlineWrap3Ref.current];
+      const headlineGroups = [headlineGroup1Ref.current, headlineGroup2Ref.current, headlineGroup3Ref.current];
+      const headlineSweeps = [headlineSweep1Ref.current, headlineSweep2Ref.current, headlineSweep3Ref.current];
+
       if (reducedMotion) {
+        if (canvasWrapperRef.current) gsap.set(canvasWrapperRef.current, { opacity: 1 });
+        if (wordmarkRef.current) gsap.set(wordmarkRef.current, { autoAlpha: 0 });
         if (eyebrowRef.current) gsap.set(eyebrowRef.current, { autoAlpha: 1 });
-        if (headlineRef.current) gsap.set(headlineRef.current, { autoAlpha: 1, filter: "blur(0px)" });
+        gsap.set(headlineWraps.filter(Boolean) as HTMLElement[], { filter: "blur(0px)" });
+        gsap.set(headlineGroups.filter(Boolean) as HTMLElement[], { autoAlpha: 1, scale: 1, letterSpacing: "-0.02em" });
+        gsap.set(headlineSweeps.filter(Boolean) as HTMLElement[], { autoAlpha: 0 });
         if (deckRef.current) gsap.set(deckRef.current, { autoAlpha: 1 });
         if (ctasRef.current) gsap.set(ctasRef.current, { autoAlpha: 1 });
         if (trustRef.current) gsap.set(trustRef.current, { autoAlpha: 1 });
         return;
       }
+
+      if (canvasWrapperRef.current) {
+        gsap.fromTo(canvasWrapperRef.current, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE_SOFT });
+      }
+
+      if (wordmarkRef.current) {
+        gsap.fromTo(
+          wordmarkRef.current,
+          { autoAlpha: 0, scale: 1.05, filter: "blur(14px)" },
+          { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 1.2, delay: WORDMARK.in, ease: EASE_SIGNATURE }
+        );
+        gsap.to(wordmarkRef.current, {
+          autoAlpha: 0,
+          scale: 0.97,
+          filter: "blur(10px)",
+          duration: WORDMARK.outDuration,
+          delay: WORDMARK.outStart,
+          ease: EASE_OUT,
+        });
+      }
+
       if (eyebrowRef.current) {
         gsap.fromTo(eyebrowRef.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, delay: WAKE.eyebrow, ease: EASE_SIGNATURE });
       }
-      if (headlineRef.current) {
+
+      headlineGroups.forEach((group, i) => {
+        if (!group) return;
+        const groupDelay = WAKE.headline + i * HEADLINE_STAGGER;
+        // The blur lives on the outer wrapper, never on the group span
+        // itself: `text-gradient-accent` (the "llena la agenda" segment)
+        // paints its gradient via `background-clip: text`, and applying
+        // `filter` directly to an element that also uses background-clip:
+        // text is a known Chromium rendering bug that can make the text
+        // disappear entirely. Splitting blur onto a sibling wrapper (which
+        // has no background-clip of its own) avoids the conflict while
+        // still reading as one unified motion.
+        const wrap = headlineWraps[i];
+        if (wrap) {
+          gsap.fromTo(
+            wrap,
+            { filter: "blur(4px)" },
+            { filter: "blur(0px)", duration: HEADLINE_GROUP_DURATION, delay: groupDelay, ease: EASE_SIGNATURE }
+          );
+        }
         gsap.fromTo(
-          headlineRef.current,
-          { autoAlpha: 0, y: 30, filter: "blur(10px)" },
-          { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.4, delay: WAKE.headline, ease: EASE_SIGNATURE }
+          group,
+          { autoAlpha: 0, y: 18, scale: 0.985, letterSpacing: "0.02em" },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            letterSpacing: "-0.02em",
+            duration: HEADLINE_GROUP_DURATION,
+            delay: groupDelay,
+            ease: EASE_SIGNATURE,
+          }
         );
-      }
+        const sweep = headlineSweeps[i];
+        if (sweep) lightSweep(sweep, { duration: 0.7, delay: groupDelay });
+      });
+
       if (deckRef.current) {
-        gsap.fromTo(deckRef.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, delay: WAKE.deck, ease: EASE_SIGNATURE });
+        gsap.fromTo(deckRef.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: WAKE.deck, ease: EASE_SOFT });
       }
       if (ctasRef.current) {
-        gsap.fromTo(ctasRef.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, delay: WAKE.ctas, ease: EASE_SIGNATURE });
+        gsap.fromTo(
+          ctasRef.current,
+          { autoAlpha: 0, y: 16 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 1,
+            delay: WAKE.ctas,
+            ease: EASE_SIGNATURE,
+            onComplete: () => energyBus.emit("cta-arrival"),
+          }
+        );
       }
       if (trustRef.current) {
         gsap.fromTo(trustRef.current, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, delay: WAKE.trust, ease: EASE_SIGNATURE });
@@ -149,7 +266,7 @@ export function Hero() {
       {/* Cinematic Engine, Module 1: foundation only — renders nothing
           visible yet (see scenes/hero-scene.tsx). pointer-events-none so it
           can never intercept the Hero's existing interactive content. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div ref={canvasWrapperRef} aria-hidden className="pointer-events-none absolute inset-0">
         <HeroScene heroRef={ref} />
       </div>
 
@@ -164,6 +281,28 @@ export function Hero() {
         <span className="animate-drift absolute right-[8%] top-[36%] size-1 rounded-full bg-accent-300/30 blur-[1px]" />
       </div>
 
+      {/* Hero Intro Redesign: the brand moment — holds the screen while the
+          environment wakes up, then dissolves into the headline below.
+          Purely decorative/temporary, so it stays out of the a11y tree;
+          the real, permanent site identity lives in the navbar's Logo. */}
+      <div
+        ref={wordmarkRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4"
+      >
+        {/* electric-blue neon backlight — existing accent tokens only,
+            positioned behind the wordmark text via DOM order (same
+            glow-then-content pattern as components/ui/spotlight-card.tsx) */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[180px] w-[90vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-400/30 blur-[100px]"
+        />
+        <span className="font-display text-[64px] tracking-[-0.01em] text-fg sm:text-[88px] md:text-[110px]">
+          POTENARIS
+        </span>
+        <Eyebrow dot={false}>AI Growth Systems</Eyebrow>
+      </div>
+
       <Container className="relative">
         <div ref={textWrapperRef} className="flex flex-col">
           {/* the headline — undivided, full width, nothing else shares this space */}
@@ -175,11 +314,41 @@ export function Hero() {
             ref={headlineRef}
             className="font-display mt-6 text-[52px] font-normal leading-[1.02] tracking-[-0.02em] text-fg sm:text-[72px] md:text-[92px] lg:text-[116px] xl:text-[136px]"
           >
-            El sistema que{" "}
-            <span className="text-gradient-accent font-normal italic">
-              llena la agenda
+            {/* Cinematic Engine, Module 7: 3 logical groups (the headline's
+                existing natural split, incl. the pre-existing gradient span)
+                — each wrapped for an independent staggered reveal plus a
+                faint light sweep, "as if the system is generating the
+                message." Copy and gradient styling are unchanged. */}
+            <span ref={headlineWrap1Ref} className="relative inline-block">
+              <span ref={headlineGroup1Ref} className="inline-block">
+                El sistema que
+              </span>
+              <span
+                ref={headlineSweep1Ref}
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-accent-300/40 to-transparent opacity-0 blur-[2px]"
+              />
             </span>{" "}
-            de su clínica.
+            <span ref={headlineWrap2Ref} className="relative inline-block">
+              <span ref={headlineGroup2Ref} className="inline-block text-gradient-accent font-normal italic">
+                llena la agenda
+              </span>
+              <span
+                ref={headlineSweep2Ref}
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-accent-300/40 to-transparent opacity-0 blur-[2px]"
+              />
+            </span>{" "}
+            <span ref={headlineWrap3Ref} className="relative inline-block">
+              <span ref={headlineGroup3Ref} className="inline-block">
+                de su clínica.
+              </span>
+              <span
+                ref={headlineSweep3Ref}
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-accent-300/40 to-transparent opacity-0 blur-[2px]"
+              />
+            </span>
           </h1>
 
           {/* the lower band — deliberately asymmetric: a denser left column
@@ -198,14 +367,16 @@ export function Hero() {
               </p>
 
               <div ref={ctasRef} className="flex flex-wrap items-center gap-5">
-                <Button
-                  href="/contacto"
-                  size="lg"
-                  icon
-                  className="h-16 px-10 text-[16px] tracking-[0.005em] duration-700"
-                >
-                  Reservar mi auditoría
-                </Button>
+                <HeroEnergyGlow>
+                  <Button
+                    href="/contacto"
+                    size="lg"
+                    icon
+                    className="h-16 px-10 text-[16px] tracking-[0.005em] duration-700 hover:translate-y-0"
+                  >
+                    Reservar mi auditoría
+                  </Button>
+                </HeroEnergyGlow>
                 <Button href="/#proceso" variant="ghost" size="lg">
                   Ver cómo funciona
                 </Button>

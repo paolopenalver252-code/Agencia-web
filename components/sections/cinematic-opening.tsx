@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { Button } from "@/components/ui/button";
-import { EASE_SIGNATURE } from "@/lib/gsap";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { EASE_SIGNATURE, EASE_OUT } from "@/lib/gsap";
 
 const SESSION_KEY = "potenaris-intro-seen-v1";
 
@@ -307,6 +308,49 @@ function layoutHeadline() {
 
 const HEADLINE_LAYOUT = layoutHeadline();
 
+// The brand moment — shown during the intro itself (not only after
+// skipping it), so it fades in early, holds briefly, then dissolves before
+// GeneratedHeadline starts at its own `startDelay`. Same visual language as
+// the Hero's own wordmark (components/sections/hero.tsx) — same tokens, no
+// new colors.
+function IntroWordmark({ inAt, outAt }: { inAt: number; outAt: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    if (!ref.current) return;
+    gsap.fromTo(
+      ref.current,
+      { autoAlpha: 0, scale: 1.05, filter: "blur(14px)" },
+      { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 1.1, delay: inAt, ease: EASE_SIGNATURE }
+    );
+    gsap.to(ref.current, {
+      autoAlpha: 0,
+      scale: 0.97,
+      filter: "blur(10px)",
+      duration: 0.8,
+      delay: outAt,
+      ease: EASE_OUT,
+    });
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4"
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[160px] w-[85vw] max-w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-400/30 blur-[100px]"
+      />
+      <span className="font-display text-[48px] tracking-[-0.01em] text-fg sm:text-[64px] md:text-[80px]">
+        POTENARIS
+      </span>
+      <Eyebrow dot={false}>AI Growth Systems</Eyebrow>
+    </div>
+  );
+}
+
 function GeneratedHeadline({ startDelay }: { startDelay: number }) {
   const rootRef = useRef<HTMLHeadingElement>(null);
 
@@ -336,19 +380,32 @@ function GeneratedHeadline({ startDelay }: { startDelay: number }) {
       className="font-display text-[38px] font-normal leading-[1.08] tracking-[-0.02em] text-fg sm:text-[54px] md:text-[68px] lg:text-[80px]"
     >
       {HEADLINE_LAYOUT.map((word, wi) => (
-        <span
-          key={wi}
-          className={`inline-block whitespace-nowrap ${
-            word.accent ? "text-gradient-accent italic" : ""
-          }`}
-        >
-          {word.chars.map(({ ch, index }) => (
-            <span key={index} data-char className="inline-block">
-              {ch}
-            </span>
-          ))}
+        // The space between words must live OUTSIDE the word's own
+        // inline-block box (as a sibling text node here in the <h1>'s
+        // normal flow), never as the last child inside it — a trailing
+        // space at the very edge of an inline-block's own content gets
+        // silently collapsed by the browser, which is what was causing
+        // every word to run together with no visible space between them.
+        <Fragment key={wi}>
+          <span className="inline-block whitespace-nowrap">
+            {word.chars.map(({ ch, index }) => (
+              // `text-gradient-accent` (background-clip: text + transparent
+              // color) has to sit on each character's own span, not the
+              // word wrapper — background-clip doesn't inherit, so a parent-
+              // only gradient has nothing of its own to clip to once every
+              // character is a nested child, and the whole word renders
+              // invisible (inherited color:transparent, no fallback fill).
+              <span
+                key={index}
+                data-char
+                className={`inline-block ${word.accent ? "text-gradient-accent italic" : ""}`}
+              >
+                {ch}
+              </span>
+            ))}
+          </span>
           {wi < HEADLINE_LAYOUT.length - 1 ? " " : ""}
-        </span>
+        </Fragment>
       ))}
     </h1>
   );
@@ -534,6 +591,8 @@ function OpeningScene({
             "radial-gradient(120% 90% at 50% 45%, transparent 30%, rgba(5,7,11,0.85) 100%)",
         }}
       />
+
+      <IntroWordmark inAt={1.4} outAt={4.6} />
 
       <div className="relative mx-6 flex max-w-[720px] flex-col items-center gap-7 text-center sm:mx-10">
         <GeneratedHeadline startDelay={5.6} />

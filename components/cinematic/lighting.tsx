@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { VolumetricBeams } from "@/components/cinematic/volumetric-beams";
@@ -18,8 +18,25 @@ const ACCENT_LIGHTS = [
  * a very slow "breathing" intensity variation (never a flash, never a
  * pulse) plus small drifting accent lights and near-invisible volumetric
  * beams. Same palette throughout — no new colors.
+ *
+ * Module 9 adds one more, additive term: as scrollProgress rises, ambient
+ * dims and key/rim brighten very slightly (net: a small contrast increase)
+ * -- "lighting evolves during scroll... almost invisible," same tiny
+ * amplitude class as the existing breathing itself, layered on top of it
+ * rather than replacing it.
+ *
+ * Module 10: `openingProgress` multiplies each light's *base* breathing
+ * formula (never the scroll term, which should only ever apply once the
+ * light is already on) — "ambient light slowly fades in" instead of
+ * being fully lit from frame 1.
  */
-export function Lighting() {
+export function Lighting({
+  scrollProgress,
+  openingProgress,
+}: {
+  scrollProgress?: RefObject<number>;
+  openingProgress?: RefObject<number>;
+}) {
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const keyRef = useRef<THREE.DirectionalLight>(null);
   const rimRef = useRef<THREE.DirectionalLight>(null);
@@ -27,9 +44,11 @@ export function Lighting() {
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    if (ambientRef.current) ambientRef.current.intensity = 0.15 + Math.sin(t * 0.05) * 0.03;
-    if (keyRef.current) keyRef.current.intensity = 0.35 + Math.sin(t * 0.04 + 1.2) * 0.05;
-    if (rimRef.current) rimRef.current.intensity = 0.2 + Math.sin(t * 0.035 + 2.4) * 0.04;
+    const scroll = scrollProgress?.current ?? 0;
+    const opening = openingProgress?.current ?? 1;
+    if (ambientRef.current) ambientRef.current.intensity = (0.15 + Math.sin(t * 0.05) * 0.03) * opening - scroll * 0.03;
+    if (keyRef.current) keyRef.current.intensity = (0.35 + Math.sin(t * 0.04 + 1.2) * 0.05) * opening + scroll * 0.04;
+    if (rimRef.current) rimRef.current.intensity = (0.2 + Math.sin(t * 0.035 + 2.4) * 0.04) * opening + scroll * 0.03;
 
     accentRefs.current.forEach((light, i) => {
       if (!light) return;
@@ -39,7 +58,7 @@ export function Lighting() {
         cfg.basePos[1] + Math.cos(t * cfg.speed * 0.8 + cfg.phase) * 0.8,
         cfg.basePos[2]
       );
-      light.intensity = 0.12 + Math.sin(t * 0.15 + cfg.phase) * 0.06;
+      light.intensity = (0.12 + Math.sin(t * 0.15 + cfg.phase) * 0.06) * opening;
     });
   });
 

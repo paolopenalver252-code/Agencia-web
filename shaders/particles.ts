@@ -8,17 +8,28 @@ export const particlesVertexShader = /* glsl */ `
   attribute float aPhase;
   attribute float aSpeed;
   attribute float aOpacity;
+  attribute float aDepth; // 0 = near, 1 = far — Module 9 parallax input
   uniform float uTime;
+  uniform float uBurst;
+  uniform float uScrollProgress;
+  uniform float uScrollVel;
+  uniform float uOpening; // Module 10: 0 → 1 fade-in on mount
   varying float vOpacity;
 
   void main() {
     vec3 pos = position;
     pos.x += sin(uTime * aSpeed + aPhase) * 0.4;
     pos.y += cos(uTime * aSpeed * 0.8 + aPhase) * 0.3;
+    // Module 9: real per-particle depth parallax — near particles (aDepth
+    // near 0) drift noticeably on scroll, far ones (aDepth near 1) barely
+    // move, exactly the "objects closer move more" rule, driven by each
+    // particle's own depth rather than a flat layer-wide translateY.
+    pos.y += uScrollProgress * (1.0 - aDepth) * 1.6;
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = aSize * (90.0 / -mvPosition.z);
+    float vel = min(abs(uScrollVel), 1.0);
+    gl_PointSize = aSize * (90.0 / -mvPosition.z) * (1.0 + uBurst * 0.35 + vel * 0.2);
     gl_Position = projectionMatrix * mvPosition;
-    vOpacity = aOpacity;
+    vOpacity = aOpacity * (1.0 + uBurst * 0.6 + vel * 0.3) * uOpening;
   }
 `;
 

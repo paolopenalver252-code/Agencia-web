@@ -179,6 +179,25 @@ export function signalPulse(
 }
 
 /**
+ * A faint light passing across an element once — the Cinematic Engine
+ * Module 7 microdetail for text reveals ("the system generating the
+ * message"). Same dual-tween shape as `signalPulse` (motion + a separate
+ * triangular opacity keyframe sharing position 0), repurposed for a
+ * horizontal sweep instead of a traveling dot. Single pass, no repeat —
+ * deliberately short and quiet, never a loading-bar look.
+ */
+export function lightSweep(el: gsap.TweenTarget, { duration = 0.7, delay = 0 }: { duration?: number; delay?: number } = {}) {
+  const tl = gsap.timeline({ delay });
+  tl.fromTo(el, { xPercent: -130 }, { xPercent: 130, duration, ease: "sine.inOut" }, 0);
+  tl.to(
+    el,
+    { keyframes: { "0%": { opacity: 0 }, "50%": { opacity: 0.4 }, "100%": { opacity: 0 } }, duration, ease: "sine.inOut" },
+    0
+  );
+  return tl;
+}
+
+/**
  * Spring-weight tiers, ported from physical springs to duration/ease pairs.
  * All three springs used in this codebase are overdamped (damping ratio > 1,
  * no bounce), so power-curve eases reproduce the "fast start, long soft

@@ -78,3 +78,35 @@ export function buildGrowthCoreNetwork(count = 220, seed = 4242) {
 function dist(a: [number, number, number], b: [number, number, number]) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
+
+/**
+ * Edge indices reachable from each node — the graph-walk lookup pulses use
+ * to hop across multiple connected edges instead of being confined to one.
+ */
+export function buildAdjacency(edges: GrowthCoreEdge[], nodeCount: number): number[][] {
+  const adjacency: number[][] = Array.from({ length: nodeCount }, () => []);
+  edges.forEach((edge, i) => {
+    adjacency[edge.a].push(i);
+    adjacency[edge.b].push(i);
+  });
+  return adjacency;
+}
+
+/**
+ * The network node closest to the CTA's on-screen direction (lower-left of
+ * the cluster, in the Growth Core's own local space) — Module 6's fixed
+ * destination for "energy traveling toward the CTA," standing in for real
+ * DOM↔3D screen projection (which nothing in this codebase does today).
+ */
+export function findAnchorNode(nodes: GrowthCoreNode[]): number {
+  let best = 0;
+  let bestScore = Infinity;
+  nodes.forEach((n, i) => {
+    const score = n.position[0] + n.position[1];
+    if (score < bestScore) {
+      bestScore = score;
+      best = i;
+    }
+  });
+  return best;
+}

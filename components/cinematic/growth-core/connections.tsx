@@ -1,20 +1,35 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, type RefObject } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { GrowthCoreEdge, GrowthCoreNode } from "@/lib/growth-core-network";
+
+const BASE_OPACITY = 0.55;
 
 /**
  * All connections render as one `LineSegments` draw call. Thin, elegant,
  * varying opacity/length/angle per edge — never a uniform grid.
+ *
+ * Module 10: `openingProgress` fades the shared material's base opacity in
+ * from 0 — "connections illuminate" as the system comes online, instead of
+ * being fully visible from frame 1.
  */
 export function GrowthCoreConnections({
   nodes,
   edges,
+  openingProgress,
 }: {
   nodes: GrowthCoreNode[];
   edges: GrowthCoreEdge[];
+  openingProgress?: RefObject<number>;
 }) {
+  const materialRef = useRef<THREE.LineBasicMaterial>(null);
+
+  useFrame(() => {
+    if (materialRef.current) materialRef.current.opacity = BASE_OPACITY * (openingProgress?.current ?? 1);
+  });
+
   const geometry = useMemo(() => {
     const positions = new Float32Array(edges.length * 2 * 3);
     const colors = new Float32Array(edges.length * 2 * 3);
@@ -41,7 +56,7 @@ export function GrowthCoreConnections({
 
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial vertexColors transparent opacity={0.55} toneMapped={false} />
+      <lineBasicMaterial ref={materialRef} vertexColors transparent opacity={BASE_OPACITY} toneMapped={false} />
     </lineSegments>
   );
 }

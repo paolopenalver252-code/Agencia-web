@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { particlesVertexShader, particlesFragmentShader } from "@/shaders/particles";
 import { useDeviceCapability } from "@/hooks/useDeviceCapability";
+import { energyBus } from "@/lib/energy-events";
 
 const NEAR_Z = -2;
 const FAR_Z = -50;
@@ -34,12 +35,36 @@ function mulberry32(seed: number) {
  * narrow column at the far plane. Size/speed/opacity correlate with depth
  * (closer = bigger/faster/more opaque) — very low opacity throughout,
  * "barely there" per the spec, not a visible dust storm.
+ *
+ * Module 9: each particle's own depth (already computed here, previously
+ * discarded) is now stored as an `aDepth` attribute so the shader can give
+ * near particles a real, per-particle scroll parallax — see
+ * shaders/particles.ts. `scrollVelocity` feeds the same size/opacity-boost
+ * mechanism `uBurst` already uses, for "particles react slightly to scroll
+ * velocity." Module 10: `openingProgress` multiplies final opacity so
+ * particles fade in from invisible — "particles start moving" reads as a
+ * real onset, not motion that was simply always there.
  */
-export function ParticleField() {
+export function ParticleField({
+  scrollProgress,
+  scrollVelocity,
+  openingProgress,
+}: {
+  scrollProgress?: RefObject<number>;
+  scrollVelocity?: RefObject<number>;
+  openingProgress?: RefObject<number>;
+} = {}) {
   const { isLowPower } = useDeviceCapability();
   const { viewport } = useThree((state) => ({ viewport: state.viewport }));
   const count = isLowPower ? 700 : 2200;
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+  const burstRef = useRef(0);
+
+  // Module 6: a very subtle, brief brightness tick whenever a notable energy
+  // pulse arrives somewhere in the Growth Core — reinforces the illusion
+  // that the particles and the pulses share one environment, without
+  // needing per-particle spatial proximity to a pulse's world position.
+  useEffect(() => energyBus.on("burst", () => { burstRef.current = 1; }), []);
 
   const geometry = useMemo(() => {
     const rand = mulberry32(1337 + count);
@@ -48,6 +73,7 @@ export function ParticleField() {
     const phases = new Float32Array(count);
     const speeds = new Float32Array(count);
     const opacities = new Float32Array(count);
+    const depths = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
       const z = NEAR_Z + rand() * (FAR_Z - NEAR_Z);
@@ -61,6 +87,7 @@ export function ParticleField() {
       phases[i] = rand() * Math.PI * 2;
       speeds[i] = (0.015 + rand() * 0.03) * (1 - depthT * 0.5);
       opacities[i] = (0.006 + (1 - depthT) * 0.016) * (0.4 + rand() * 0.6);
+      depths[i] = depthT;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -69,12 +96,18 @@ export function ParticleField() {
     geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
     geo.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
     geo.setAttribute("aOpacity", new THREE.BufferAttribute(opacities, 1));
+    geo.setAttribute("aDepth", new THREE.BufferAttribute(depths, 1));
     return geo;
   }, [count, viewport.width, viewport.height]);
 
   useFrame((_, delta) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value += delta;
+      burstRef.current *= Math.exp(-delta * 2.5);
+      materialRef.current.uniforms.uBurst.value = burstRef.current;
+      materialRef.current.uniforms.uScrollProgress.value = scrollProgress?.current ?? 0;
+      materialRef.current.uniforms.uScrollVel.value = scrollVelocity?.current ?? 0;
+      materialRef.current.uniforms.uOpening.value = openingProgress?.current ?? 1;
     }
   });
 
@@ -86,6 +119,10 @@ export function ParticleField() {
         fragmentShader={particlesFragmentShader}
         uniforms={{
           uTime: { value: 0 },
+          uBurst: { value: 0 },
+          uScrollProgress: { value: 0 },
+          uScrollVel: { value: 0 },
+          uOpening: { value: 1 },
           uColor: { value: new THREE.Color("#7ee3e8") },
         }}
         transparent
