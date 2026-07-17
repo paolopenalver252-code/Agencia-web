@@ -25,7 +25,7 @@ function StatText({
   text: string;
 }) {
   return (
-    <SpotlightCard className="bg-noise flex h-full flex-col justify-between gap-8 rounded-3xl p-8">
+    <SpotlightCard tilt className="bg-noise flex h-full flex-col justify-between gap-8 rounded-3xl p-8">
       <span className="flex size-12 items-center justify-center rounded-2xl border border-border bg-surface-900/60 text-accent-400">
         <Icon className="size-5" />
       </span>
@@ -49,7 +49,7 @@ function Stat({
   big?: boolean;
 }) {
   return (
-    <SpotlightCard className="bg-noise flex h-full flex-col justify-between gap-8 rounded-3xl p-8">
+    <SpotlightCard tilt className="bg-noise flex h-full flex-col justify-between gap-8 rounded-3xl p-8">
       <div className="flex flex-col gap-4">
         {big && (
           <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-faint">

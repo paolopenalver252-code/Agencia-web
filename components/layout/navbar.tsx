@@ -10,6 +10,7 @@ import { NAV_LINKS, CTA_LABEL, CTA_HREF } from "@/components/layout/nav-links";
 import { Button } from "@/components/ui/button";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { EASE_SIGNATURE } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -22,6 +23,7 @@ export function Navbar() {
   const bar1Ref = useRef<HTMLSpanElement>(null);
   const bar2Ref = useRef<HTMLSpanElement>(null);
   const bar3Ref = useRef<HTMLSpanElement>(null);
+  const reducedMotion = useReducedMotion();
 
   // Close the mobile menu when the route changes — adjusted during render
   // (React's documented pattern for derived-state resets) rather than in an
@@ -70,6 +72,26 @@ export function Navbar() {
     { dependencies: [scrolled] }
   );
 
+  // One-shot mount reveal — the navbar is fixed and fully rendered from
+  // first paint otherwise, disconnected from the rest of the site's staged-
+  // arrival language (Hero's own wake sequence, mobile-menu's own stagger).
+  // Short and quiet: it must never feel like it's blocking access to nav.
+  useGSAP(
+    () => {
+      if (!navRef.current) return;
+      if (reducedMotion) {
+        gsap.set(navRef.current, { autoAlpha: 1, y: 0 });
+        return;
+      }
+      gsap.fromTo(
+        navRef.current,
+        { autoAlpha: 0, y: -12 },
+        { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.2, ease: EASE_SIGNATURE }
+      );
+    },
+    { dependencies: [reducedMotion] }
+  );
+
   useGSAP(
     () => {
       if (!bar1Ref.current || !bar2Ref.current || !bar3Ref.current) return;
@@ -80,7 +102,7 @@ export function Navbar() {
         ease: EASE_SIGNATURE,
         overwrite: "auto",
       });
-      gsap.to(bar2Ref.current, { opacity: open ? 0 : 1, duration: 0.2, overwrite: "auto" });
+      gsap.to(bar2Ref.current, { opacity: open ? 0 : 1, duration: 0.35, ease: EASE_SIGNATURE, overwrite: "auto" });
       gsap.to(bar3Ref.current, {
         rotate: open ? -45 : 0,
         y: open ? -6 : 0,

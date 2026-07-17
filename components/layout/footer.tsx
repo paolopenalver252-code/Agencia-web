@@ -1,7 +1,13 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
+import { useGSAP } from "@gsap/react";
 import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/ui/container";
 import { CTA_HREF } from "@/components/layout/nav-links";
+import { staggerReveal } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const columns = [
   {
@@ -25,8 +31,21 @@ const columns = [
 ];
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (!footerRef.current) return;
+      staggerReveal(footerRef.current, footerRef.current.querySelectorAll("[data-reveal]"), {
+        reducedMotion,
+      });
+    },
+    { scope: footerRef, dependencies: [reducedMotion] }
+  );
+
   return (
-    <footer className="relative z-10 border-t border-border">
+    <footer ref={footerRef} className="relative z-10 border-t border-border">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-60"
@@ -35,9 +54,9 @@ export function Footer() {
             "linear-gradient(90deg, transparent, rgba(79,209,224,0.5), transparent)",
         }}
       />
-      <Container className="flex flex-col gap-16 py-24 md:py-32">
+      <Container className="flex flex-col gap-16 py-32 md:py-48">
         <div className="grid grid-cols-1 gap-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div className="flex flex-col gap-5">
+          <div data-reveal className="flex flex-col gap-5">
             <Logo />
             <p className="max-w-[34ch] text-[15px] leading-[1.7] text-fg-muted">
               Sistemas de crecimiento para centros de bienestar, clínicas privadas y
@@ -47,7 +66,7 @@ export function Footer() {
           </div>
 
           {columns.map((col) => (
-            <div key={col.title} className="flex flex-col gap-5">
+            <div key={col.title} data-reveal className="flex flex-col gap-5">
               <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-fg-faint">
                 {col.title}
               </h3>
@@ -66,7 +85,7 @@ export function Footer() {
             </div>
           ))}
 
-          <div className="flex flex-col gap-5">
+          <div data-reveal className="flex flex-col gap-5">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-fg-faint">
               Empieza
             </h3>
@@ -75,22 +94,34 @@ export function Footer() {
             </p>
             <Link
               href={CTA_HREF}
-              className="text-[14.5px] font-medium text-accent-400 transition-colors hover:text-accent-300"
+              className="group inline-flex items-center gap-1 text-[14.5px] font-medium text-accent-400 transition-colors duration-300 hover:text-accent-300"
             >
-              Reservar auditoría →
+              Reservar auditoría
+              <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
+                →
+              </span>
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col-reverse items-start gap-6 border-t border-border pt-8 md:flex-row md:items-center md:justify-between">
+        <div
+          data-reveal
+          className="flex flex-col-reverse items-start gap-6 border-t border-border pt-8 md:flex-row md:items-center md:justify-between"
+        >
           <p className="font-mono text-[12px] text-fg-faint">
             © {new Date().getFullYear()} POTENARIS AI Growth Systems. Todos los derechos reservados.
           </p>
           <div className="flex gap-6">
-            <Link href="/privacidad" className="text-[13px] text-fg-faint hover:text-fg-muted">
+            <Link
+              href="/privacidad"
+              className="text-[13px] text-fg-faint transition-colors duration-300 hover:text-fg-muted"
+            >
               Privacidad
             </Link>
-            <Link href="/terminos" className="text-[13px] text-fg-faint hover:text-fg-muted">
+            <Link
+              href="/terminos"
+              className="text-[13px] text-fg-faint transition-colors duration-300 hover:text-fg-muted"
+            >
               Términos
             </Link>
           </div>

@@ -32,13 +32,15 @@ function CardOrPlain({
 }) {
   if (featured) {
     return (
-      <SpotlightCard className="bg-noise grid grid-cols-1 gap-8 rounded-3xl border-border-accent p-8 shadow-[var(--shadow-ambient)] lg:grid-cols-[1.1fr_1fr] lg:p-10">
+      <SpotlightCard tilt className="bg-noise grid grid-cols-1 gap-8 rounded-3xl border-border-accent p-8 shadow-[var(--shadow-ambient)] lg:grid-cols-[1.1fr_1fr] lg:p-10">
         {children}
       </SpotlightCard>
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_1fr]">{children}</div>
+    <div className="grid grid-cols-1 gap-8 rounded-3xl border border-transparent p-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-border-accent lg:grid-cols-[1.1fr_1fr] lg:p-10">
+      {children}
+    </div>
   );
 }
 

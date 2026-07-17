@@ -13,7 +13,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useParallaxLayer } from "@/lib/gsap-scene";
 import { cn } from "@/lib/utils";
 
-function activateIcon(el: HTMLElement, reducedMotion: boolean) {
+function activateIcon(el: HTMLElement, reducedMotion: boolean, delay: number) {
   if (reducedMotion) {
     return gsap.set(el, { borderColor: "var(--color-border-accent)", boxShadow: "0 0 24px -6px rgba(79,209,224,0.5)" });
   }
@@ -24,7 +24,7 @@ function activateIcon(el: HTMLElement, reducedMotion: boolean) {
       borderColor: "var(--color-border-accent)",
       boxShadow: "0 0 24px -6px rgba(79,209,224,0.5)",
       duration: 0.9,
-      delay: 0.3,
+      delay,
       ease: EASE_SIGNATURE,
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
     }
@@ -87,8 +87,8 @@ export function Process() {
       gridRef.current.querySelectorAll<HTMLElement>("[data-reveal-card]").forEach((card, i) => {
         revealUp(card, { delay: i * 0.05, reducedMotion });
       });
-      gridRef.current.querySelectorAll<HTMLElement>("[data-reveal-icon]").forEach((icon) => {
-        activateIcon(icon, reducedMotion);
+      gridRef.current.querySelectorAll<HTMLElement>("[data-reveal-icon]").forEach((icon, i) => {
+        activateIcon(icon, reducedMotion, i * 0.05 + 0.3);
       });
     },
     { dependencies: [reducedMotion] }
@@ -98,7 +98,7 @@ export function Process() {
     <section
       ref={ref}
       id="proceso"
-      className="relative flex flex-col justify-center overflow-hidden py-32 md:py-44 lg:min-h-[100vh]"
+      className="relative flex flex-col justify-center overflow-hidden py-32 md:py-48 lg:min-h-[100vh]"
     >
       <Glow position="bottom-left" size="md" tone="faint" />
       <Container className="flex flex-col gap-24 md:gap-32">
@@ -116,7 +116,7 @@ export function Process() {
             <div
               key={step.n}
               data-reveal-card
-              className={cn("relative flex flex-col gap-6", step.offset)}
+              className={cn("group relative flex flex-col gap-6", step.offset)}
             >
               <span
                 ref={numeralRefs[i]}
@@ -129,7 +129,7 @@ export function Process() {
               <div className="relative flex flex-col gap-5 pt-20 md:pt-24">
                 <span
                   data-reveal-icon
-                  className="flex size-12 items-center justify-center rounded-2xl border bg-surface-900/60 text-accent-400"
+                  className="flex size-12 items-center justify-center rounded-2xl border bg-surface-900/60 text-accent-400 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1"
                 >
                   <step.icon className="size-5" />
                 </span>
