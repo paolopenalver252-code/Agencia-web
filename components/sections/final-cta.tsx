@@ -55,7 +55,7 @@ export function FinalCta() {
           </div>
 
           <p data-reveal className="font-mono text-[12px] uppercase tracking-[0.14em] text-fg-faint">
-            Desde 29€ · Respuesta en menos de 2h laborables
+            Gratis · Respuesta en menos de 2h laborables
           </p>
         </div>
       </Container>

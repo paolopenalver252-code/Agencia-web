@@ -19,7 +19,7 @@ export const SERVICE_LEVELS: ServiceLevel[] = [
     n: "01",
     tag: "Punto de entrada",
     name: "Auditoría de Visibilidad y Reservas",
-    priceRange: "29€ – 59€",
+    priceRange: "Gratis",
     goal: "Descubrir exactamente por qué su clínica no recibe más reservas online.",
     forWhom:
       "Clínicas que sospechan que están perdiendo pacientes online, pero no saben identificar dónde ni por qué.",
