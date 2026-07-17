@@ -25,8 +25,8 @@ const STEPS = [
 ];
 
 const CHANNELS = [
-  { icon: Mail, label: "hola@potenaris.ai", href: "mailto:hola@potenaris.ai" },
-  { icon: MessageCircle, label: "WhatsApp directo", href: "#" },
+  { icon: Mail, label: "potenaris@gmail.com", href: "mailto:potenaris@gmail.com" },
+  { icon: MessageCircle, label: "+34 640 10 67 10", href: "https://wa.me/34640106710" },
 ];
 
 export function ContactInfo() {

@@ -1,86 +1,47 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { CheckCircle2 } from "lucide-react";
+import { useRef } from "react";
+import Script from "next/script";
 import { Label, Input, Textarea, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { EASE_SIGNATURE, EASE_OUT, durations } from "@/lib/gsap";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-type Status = "idle" | "submitting" | "success";
+const CALENDLY_URL = "https://calendly.com/potenaris/new-meeting";
+
+declare global {
+  interface Window {
+    Calendly?: {
+      initPopupWidget: (options: { url: string }) => void;
+    };
+  }
+}
 
 export function ContactForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [renderPhase, setRenderPhase] = useState<"form" | "success">("form");
   const formRef = useRef<HTMLFormElement>(null);
-  const successRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
 
-  // mode="wait" replacement: exit the outgoing phase first, swap the DOM via
-  // onComplete, then a second effect plays the incoming phase's enter tween —
-  // guarantees the two never overlap, same as AnimatePresence.
-  useGSAP(
-    () => {
-      if (status !== "success" || renderPhase === "success") return;
-      if (reducedMotion || !formRef.current) {
-        setRenderPhase("success");
-        return;
-      }
-      gsap.to(formRef.current, {
-        autoAlpha: 0,
-        duration: durations.fast,
-        ease: EASE_OUT,
-        overwrite: "auto",
-        onComplete: () => setRenderPhase("success"),
-      });
-    },
-    { dependencies: [status, renderPhase, reducedMotion] }
-  );
+  function handleReservar() {
+    const data = formRef.current ? new FormData(formRef.current) : null;
+    const name = data?.get("name")?.toString().trim();
+    const email = data?.get("email")?.toString().trim();
 
-  useGSAP(
-    () => {
-      if (renderPhase !== "success" || !successRef.current) return;
-      if (reducedMotion) {
-        gsap.set(successRef.current, { autoAlpha: 1, y: 0 });
-        return;
-      }
-      gsap.fromTo(
-        successRef.current,
-        { autoAlpha: 0, y: 10 },
-        { autoAlpha: 1, y: 0, duration: 0.6, ease: EASE_SIGNATURE }
-      );
-    },
-    { dependencies: [renderPhase, reducedMotion] }
-  );
+    const url = new URL(CALENDLY_URL);
+    if (name) url.searchParams.set("name", name);
+    if (email) url.searchParams.set("email", email);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setStatus("submitting");
-    await new Promise((r) => setTimeout(r, 900));
-    setStatus("success");
+    if (typeof window !== "undefined" && window.Calendly) {
+      window.Calendly.initPopupWidget({ url: url.toString() });
+    } else if (typeof window !== "undefined") {
+      window.open(url.toString(), "_blank", "noopener,noreferrer");
+    }
   }
 
   return (
-    <SpotlightCard className="bg-noise rounded-[32px] p-8 md:p-10">
-      {renderPhase === "success" ? (
-        <div
-          ref={successRef}
-          className="flex min-h-[420px] flex-col items-center justify-center gap-5 text-center"
-        >
-          <span className="flex size-14 items-center justify-center rounded-full bg-accent-500/15 text-accent-400">
-            <CheckCircle2 className="size-7" />
-          </span>
-          <h3 className="font-display text-[24px] text-fg">Solicitud recibida</h3>
-          <p className="max-w-[38ch] text-[15px] leading-[1.65] text-fg-muted">
-            Gracias. Responderemos a su solicitud en menos de 2 horas laborables con
-            disponibilidad para hablar sobre su clínica.
-          </p>
-        </div>
-      ) : (
-        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <>
+      <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet" />
+      <Script src="https://assets.calendly.com/assets/external/widget.js" strategy="lazyOnload" />
+
+      <SpotlightCard className="bg-noise rounded-[32px] p-8 md:p-10">
+        <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="flex flex-col gap-2.5">
               <Label htmlFor="name">Nombre completo</Label>
@@ -129,15 +90,15 @@ export function ContactForm() {
           </div>
 
           <div className="mt-2 flex flex-col items-start gap-4">
-            <Button type="submit" size="lg" className="w-full sm:w-auto">
-              {status === "submitting" ? "Enviando..." : "Enviar solicitud"}
+            <Button type="button" size="lg" className="w-full sm:w-auto" onClick={handleReservar}>
+              Reservar
             </Button>
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-fg-faint">
               Respondemos en menos de 2h laborables · Sin compromiso
             </p>
           </div>
         </form>
-      )}
-    </SpotlightCard>
+      </SpotlightCard>
+    </>
   );
 }

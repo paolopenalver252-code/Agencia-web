@@ -38,7 +38,7 @@ export default function PrivacidadPage() {
         <p>
           Puede ejercer sus derechos de acceso, rectificación, supresión, oposición,
           limitación y portabilidad escribiendo a{" "}
-          <strong>hola@potenaris.ai</strong>.
+          <strong>potenaris@gmail.com</strong>.
         </p>
 
         <h2>Conservación de datos</h2>

@@ -43,7 +43,7 @@ export default function TerminosPage() {
         <h2>Contacto</h2>
         <p>
           Para cualquier consulta sobre estos términos, escríbanos a{" "}
-          <strong>hola@potenaris.ai</strong>.
+          <strong>potenaris@gmail.com</strong>.
         </p>
       </LegalProse>
     </>
