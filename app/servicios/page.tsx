@@ -4,10 +4,16 @@ import { ServiceDetail } from "@/components/sections/service-detail";
 import { FinalCta } from "@/components/sections/final-cta";
 import { SERVICE_LEVELS } from "@/lib/services";
 
+const title = "Servicios — El sistema de cuatro niveles";
+const description =
+  "Auditoría de visibilidad, presencia digital profesional, reservas automatizadas y crecimiento mensual. Cuatro niveles, un mismo sistema de crecimiento para clínicas y centros de bienestar.";
+
 export const metadata: Metadata = {
-  title: "Servicios — El sistema de cuatro niveles",
-  description:
-    "Auditoría de visibilidad, presencia digital profesional, reservas automatizadas y crecimiento mensual. Cuatro niveles, un mismo sistema de crecimiento para clínicas y centros de bienestar.",
+  title,
+  description,
+  alternates: { canonical: "/servicios" },
+  openGraph: { title, description, url: "/servicios" },
+  twitter: { title, description },
 };
 
 export default function ServiciosPage() {

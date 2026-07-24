@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/footer";
 import { CursorGlow } from "@/components/effects/cursor-glow";
 import { Atmosphere } from "@/components/effects/atmosphere";
 import { ScrollProvider } from "@/components/core/scroll-provider";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,16 +25,18 @@ const fraunces = Fraunces({
   axes: ["opsz", "SOFT", "WONK"],
 });
 
-const siteUrl = "https://potenaris.ai";
+const title =
+  "POTENARIS — Sistemas de Crecimiento para Clínicas y Centros de Bienestar";
+const description =
+  "POTENARIS ayuda a clínicas y centros de bienestar a generar más reservas y pacientes con presencia digital, sin depender del boca a boca. Auditoría gratuita.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "POTENARIS — Sistemas de Crecimiento para Clínicas y Centros de Bienestar",
+    default: title,
     template: "%s — POTENARIS",
   },
-  description:
-    "POTENARIS ayuda a centros de bienestar, clínicas privadas y profesionales de la salud a fortalecer su presencia digital, atraer pacientes y generar reservas constantes. Sin depender del boca a boca.",
+  description,
   keywords: [
     "marketing para clínicas",
     "sistema de reservas automatizado",
@@ -41,16 +44,34 @@ export const metadata: Metadata = {
     "SEO local clínicas",
     "growth systems salud",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "POTENARIS — Sistemas de Crecimiento para Clínicas y Centros de Bienestar",
+    title,
     description:
       "Más visibilidad local. Más reservas online. Menos dependencia del boca a boca.",
-    url: siteUrl,
-    siteName: "POTENARIS AI Growth Systems",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "es_ES",
     type: "website",
   },
-  robots: { index: true, follow: true },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({

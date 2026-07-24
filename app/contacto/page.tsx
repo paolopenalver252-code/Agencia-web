@@ -5,10 +5,16 @@ import { ContactInfo } from "@/components/sections/contact-info";
 import { Container } from "@/components/ui/container";
 import { Glow } from "@/components/effects/glow";
 
+const title = "Contacto — Reserve su auditoría";
+const description =
+  "Reserve su auditoría de visibilidad y reservas, o hable con nosotros sobre qué nivel del sistema de crecimiento encaja mejor con su clínica.";
+
 export const metadata: Metadata = {
-  title: "Contacto — Reserve su auditoría",
-  description:
-    "Reserve su auditoría de visibilidad y reservas, o hable con nosotros sobre qué nivel del sistema de crecimiento encaja mejor con su clínica.",
+  title,
+  description,
+  alternates: { canonical: "/contacto" },
+  openGraph: { title, description, url: "/contacto" },
+  twitter: { title, description },
 };
 
 export default function ContactoPage() {

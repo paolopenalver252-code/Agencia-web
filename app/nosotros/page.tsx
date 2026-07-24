@@ -6,10 +6,16 @@ import { AboutValues } from "@/components/sections/about-values";
 import { AboutQuote } from "@/components/sections/about-quote";
 import { FinalCta } from "@/components/sections/final-cta";
 
+const title = "Nosotros — Especialistas en salud y bienestar";
+const description =
+  "POTENARIS es un sistema de crecimiento especializado exclusivamente en clínicas privadas, centros de bienestar y profesionales de la salud. No somos una agencia de marketing generalista.";
+
 export const metadata: Metadata = {
-  title: "Nosotros — Especialistas en salud y bienestar",
-  description:
-    "POTENARIS es un sistema de crecimiento especializado exclusivamente en clínicas privadas, centros de bienestar y profesionales de la salud. No somos una agencia de marketing generalista.",
+  title,
+  description,
+  alternates: { canonical: "/nosotros" },
+  openGraph: { title, description, url: "/nosotros" },
+  twitter: { title, description },
 };
 
 export default function NosotrosPage() {

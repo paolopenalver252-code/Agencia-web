@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/page-hero";
 import { LegalProse } from "@/components/sections/legal-prose";
 
+const title = "Términos y Condiciones";
+const description = "Términos y condiciones de uso de los servicios de POTENARIS AI Growth Systems.";
+
 export const metadata: Metadata = {
-  title: "Términos y Condiciones",
-  description: "Términos y condiciones de uso de los servicios de POTENARIS AI Growth Systems.",
+  title,
+  description,
+  alternates: { canonical: "/terminos" },
+  robots: { index: false, follow: true },
+  openGraph: { title, description, url: "/terminos" },
+  twitter: { title, description },
 };
 
 export default function TerminosPage() {

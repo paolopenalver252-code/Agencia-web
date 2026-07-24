@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/page-hero";
 import { LegalProse } from "@/components/sections/legal-prose";
 
+const title = "Política de Privacidad";
+const description = "Política de privacidad y tratamiento de datos de POTENARIS AI Growth Systems.";
+
 export const metadata: Metadata = {
-  title: "Política de Privacidad",
-  description: "Política de privacidad y tratamiento de datos de POTENARIS AI Growth Systems.",
+  title,
+  description,
+  alternates: { canonical: "/privacidad" },
+  robots: { index: false, follow: true },
+  openGraph: { title, description, url: "/privacidad" },
+  twitter: { title, description },
 };
 
 export default function PrivacidadPage() {
