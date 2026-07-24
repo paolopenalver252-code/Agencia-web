@@ -15,10 +15,9 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { energyBus } from "@/lib/energy-events";
 
 const TRUST = [
-  { value: "6 años", label: "en marketing sanitario" },
-  { value: "40+", label: "clínicas gestionadas" },
+  { value: "1 Año", label: "en marketing sanitario" },
+  { value: "10+", label: "clínicas gestionadas" },
   { value: "<2h", label: "tiempo de respuesta" },
-  { value: "4.9/5", label: "valoración media" },
 ];
 
 // Cinematic Engine, Module 1: the Hero only ever mounts the Scene through
@@ -384,7 +383,7 @@ export function Hero() {
 
               <div
                 ref={trustRef}
-                className="mt-6 grid w-full max-w-[520px] grid-cols-2 gap-x-8 gap-y-5 border-t border-border pt-6 sm:grid-cols-4"
+                className="mt-6 grid w-full max-w-[520px] grid-cols-3 gap-x-8 gap-y-5 border-t border-border pt-6"
               >
                 {TRUST.map((t) => (
                   <div key={t.label} className="flex flex-col gap-1">
