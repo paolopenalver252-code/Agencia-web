@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Potenaris — potenaris.com
 
-## Getting Started
+Web del estudio digital Potenaris. Next.js 16 (App Router) + React 19 + Tailwind CSS 4, desplegada en Vercel.
 
-First, run the development server:
+## Desarrollo
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Comprobaciones
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npx eslint .
+npm run qa -- http://localhost:3000
+```
 
-## Learn More
+`npm run qa` (Playwright) recorre todas las rutas en 320, 375, 390, 768, 1024 y 1440 px y falla si encuentra desbordamiento horizontal, errores de consola, páginas sin un único `h1`, importes o precios en el texto, enlaces internos rotos o si `/nosotros` deja de redirigir.
 
-To learn more about Next.js, take a look at the following resources:
+## Formulario de contacto
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copia `.env.example` a `.env.local` (y define las mismas variables en Vercel → Settings → Environment Variables):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `RESEND_API_KEY`: clave de https://resend.com. Sin ella, el formulario valida igualmente y ofrece enviar el mensaje por email o WhatsApp.
+- `CONTACT_FROM_EMAIL`: remitente con dominio verificado en Resend (p. ej. `Potenaris <hola@potenaris.com>`).
+- `CONTACT_TO_EMAIL`: destino de las solicitudes (por defecto `potenaris@gmail.com`).
 
-## Deploy on Vercel
+## Contenido
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Los textos de servicios, proyectos conceptuales y método viven en `lib/content/`. Los datos de contacto, en `lib/site.ts`. Las reglas editoriales y de diseño están en `CLAUDE.md`.

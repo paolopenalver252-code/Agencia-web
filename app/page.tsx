@@ -1,22 +1,26 @@
-import { CinematicOpening } from "@/components/sections/cinematic-opening";
-import { Hero } from "@/components/sections/hero";
-import { Problem } from "@/components/sections/problem";
-import { ValueLadder } from "@/components/sections/value-ladder";
-import { Process } from "@/components/sections/process";
-import { Results } from "@/components/sections/results";
-import { Trust } from "@/components/sections/trust";
+import { Hero } from "@/components/home/hero";
+import { Approach } from "@/components/home/approach";
+import { ServicesOverview } from "@/components/home/services-overview";
+import { ScrollLine } from "@/components/home/scroll-line";
+import { FeaturedProjects } from "@/components/home/featured-projects";
+import { MethodTimeline } from "@/components/home/method-timeline";
+import { Reasons } from "@/components/home/reasons";
+import { Faq } from "@/components/sections/faq";
 import { FinalCta } from "@/components/sections/final-cta";
 
 export default function Home() {
   return (
     <>
-      <CinematicOpening />
       <Hero />
-      <Problem />
-      <ValueLadder />
-      <Process />
-      <Results />
-      <Trust />
+      {/* La línea de scroll recorre estas dos secciones */}
+      <ScrollLine>
+        <Approach />
+        <ServicesOverview />
+      </ScrollLine>
+      <FeaturedProjects />
+      <MethodTimeline />
+      <Reasons />
+      <Faq limit={6} />
       <FinalCta />
     </>
   );

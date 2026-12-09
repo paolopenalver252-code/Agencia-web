@@ -1,59 +1,79 @@
 import { cn } from "@/lib/utils";
 
-const fieldClasses =
-  "w-full rounded-xl border border-border bg-surface-900/60 px-4 py-3.5 text-[15px] text-fg placeholder:text-fg-faint transition-colors duration-300 outline-none focus:border-border-accent focus:bg-surface-900";
+/**
+ * Campos de formulario. Etiqueta siempre visible,
+ * error asociado con aria-describedby y estado aria-invalid.
+ */
 
-export function Label({
-  htmlFor,
+const control =
+  "w-full rounded-xl border border-line-strong bg-canvas px-4 py-3.5 text-base text-ink placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-200 hover:border-ink/25 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-danger";
+
+export function Field({
+  id,
+  label,
+  optional,
+  error,
+  hint,
+  className,
   children,
-  optional = false,
 }: {
-  htmlFor: string;
-  children: React.ReactNode;
+  id: string;
+  label: string;
   optional?: boolean;
+  error?: string;
+  hint?: string;
+  className?: string;
+  children: React.ReactNode;
 }) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint"
-    >
+    <div className={cn("flex flex-col gap-2", className)}>
+      <label htmlFor={id} className="flex items-baseline justify-between gap-3 text-[0.9375rem] font-medium text-ink">
+        {label}
+        {optional ? <span className="t-xs font-normal text-muted">Opcional</span> : null}
+      </label>
       {children}
-      {optional && <span className="normal-case tracking-normal text-fg-faint/70">opcional</span>}
-    </label>
+      {hint && !error ? (
+        <p id={`${id}-hint`} className="t-xs text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="t-small flex items-start gap-2 text-danger">
+          <span aria-hidden className="mt-[0.45rem] inline-block size-1.5 shrink-0 rounded-full bg-current" />
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
+export function describedBy(id: string, error?: string, hint?: string) {
+  if (error) return `${id}-error`;
+  if (hint) return `${id}-hint`;
+  return undefined;
+}
+
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(fieldClasses, className)} {...props} />;
+  return <input className={cn(control, "h-[3.25rem]", className)} {...props} />;
 }
 
-export function Textarea({
-  className,
-  ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(fieldClasses, "resize-none", className)} {...props} />;
+export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(control, "min-h-36 resize-y leading-relaxed", className)} {...props} />;
 }
 
-export function Select({
-  className,
-  children,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
-      <select
-        className={cn(fieldClasses, "appearance-none pr-10", className)}
-        {...props}
-      >
+      <select className={cn(control, "h-[3.25rem] appearance-none pr-11", className)} {...props}>
         {children}
       </select>
       <svg
         aria-hidden
-        className="pointer-events-none absolute right-4 top-1/2 size-3.5 -translate-y-1/2 text-fg-faint"
         viewBox="0 0 12 8"
         fill="none"
+        className="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-ink"
       >
-        <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M1 1.5 6 6.5l5-5" stroke="currentColor" strokeWidth="1.4" />
       </svg>
     </div>
   );

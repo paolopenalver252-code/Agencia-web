@@ -1,132 +1,106 @@
-"use client";
-
-import { useRef } from "react";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import { Logo } from "@/components/layout/logo";
-import { Container } from "@/components/ui/container";
-import { CTA_HREF } from "@/components/layout/nav-links";
-import { staggerReveal } from "@/lib/gsap";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { CookieSettingsLink } from "@/components/layout/cookie-consent";
+import { Logo } from "@/components/brand/logo";
+import { Arrow } from "@/components/ui/arrow";
+import { SERVICES } from "@/lib/content/services";
+import { CONTACT, NAV_LINKS, PRIMARY_CTA, whatsappHref } from "@/lib/site";
 
-const columns = [
-  {
-    title: "Sistema de crecimiento",
-    links: [
-      { label: "Auditoría de visibilidad", href: "/servicios#nivel-01" },
-      { label: "Presencia digital", href: "/servicios#nivel-02" },
-      { label: "Reservas automatizadas", href: "/servicios#nivel-03" },
-      { label: "Crecimiento mensual", href: "/servicios#nivel-04" },
-    ],
-  },
-  {
-    title: "Empresa",
-    links: [
-      { label: "Nosotros", href: "/nosotros" },
-      { label: "Proceso", href: "/#proceso" },
-      { label: "Resultados", href: "/#resultados" },
-      { label: "Contacto", href: "/contacto" },
-    ],
-  },
+const LEGAL = [
+  { label: "Privacidad", href: "/privacidad" },
+  { label: "Términos", href: "/terminos" },
 ];
 
+const linkClass = "link-underline text-ink-soft transition-colors hover:text-ink";
+
 export function Footer() {
-  const footerRef = useRef<HTMLElement>(null);
-  const reducedMotion = useReducedMotion();
-
-  useGSAP(
-    () => {
-      if (!footerRef.current) return;
-      staggerReveal(footerRef.current, footerRef.current.querySelectorAll("[data-reveal]"), {
-        reducedMotion,
-      });
-    },
-    { scope: footerRef, dependencies: [reducedMotion] }
-  );
-
   return (
-    <footer ref={footerRef} className="relative z-10 border-t border-border">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-60"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(79,209,224,0.5), transparent)",
-        }}
-      />
-      <Container className="flex flex-col gap-16 py-32 md:py-48">
-        <div className="grid grid-cols-1 gap-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div data-reveal className="flex flex-col gap-5">
-            <Logo />
-            <p className="max-w-[34ch] text-[15px] leading-[1.7] text-fg-muted">
-              Sistemas de crecimiento para centros de bienestar, clínicas privadas y
-              profesionales de la salud. Más reservas. Menos dependencia del
-              boca a boca.
-            </p>
-          </div>
-
-          {columns.map((col) => (
-            <div key={col.title} data-reveal className="flex flex-col gap-5">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-fg-faint">
-                {col.title}
-              </h3>
-              <ul className="flex flex-col gap-3.5">
-                {col.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-[14.5px] text-fg-muted transition-colors duration-300 hover:text-fg"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <div data-reveal className="flex flex-col gap-5">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-fg-faint">
-              Empieza
-            </h3>
-            <p className="text-[14.5px] leading-[1.7] text-fg-muted">
-              ¿Listo para dejar de depender del boca a boca?
-            </p>
-            <Link
-              href={CTA_HREF}
-              className="group inline-flex items-center gap-1 text-[14.5px] font-medium text-accent-400 transition-colors duration-300 hover:text-accent-300"
-            >
-              Reservar auditoría
-              <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        <div
-          data-reveal
-          className="flex flex-col-reverse items-start gap-6 border-t border-border pt-8 md:flex-row md:items-center md:justify-between"
-        >
-          <p className="font-mono text-[12px] text-fg-faint">
-            © {new Date().getFullYear()} POTENARIS AI Growth Systems. Todos los derechos reservados.
+    <footer className="border-t border-line bg-surface">
+      <div className="shell grid grid-cols-1 gap-12 pb-14 pt-16 sm:grid-cols-2 md:pt-20 lg:grid-cols-12 lg:gap-8">
+        <div className="flex flex-col items-start gap-5 sm:col-span-2 lg:col-span-4">
+          <Logo />
+          <p className="max-w-[34ch] text-muted">
+            Diseño y desarrollo web para empresas que quieren presentarse a la altura de lo que ofrecen.
           </p>
-          <div className="flex gap-6">
-            <Link
-              href="/privacidad"
-              className="text-[13px] text-fg-faint transition-colors duration-300 hover:text-fg-muted"
-            >
-              Privacidad
-            </Link>
-            <Link
-              href="/terminos"
-              className="text-[13px] text-fg-faint transition-colors duration-300 hover:text-fg-muted"
-            >
-              Términos
-            </Link>
-          </div>
+          <Link href={PRIMARY_CTA.href} className="group inline-flex items-center gap-2 font-medium text-brand">
+            <span className="link-underline">{PRIMARY_CTA.label}</span>
+            <Arrow className="arrow-nudge" />
+          </Link>
         </div>
-      </Container>
+
+        <nav aria-label="Pie de página" className="lg:col-span-2 lg:col-start-6">
+          <h2 className="t-label mb-5 text-muted">Navegación</h2>
+          <ul className="flex flex-col gap-3">
+            {[{ label: "Inicio", href: "/" }, ...NAV_LINKS, { label: "Contacto", href: "/contacto" }].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={linkClass}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="lg:col-span-2">
+          <h2 className="t-label mb-5 text-muted">Servicios</h2>
+          <ul className="flex flex-col gap-3">
+            {SERVICES.map((s) => (
+              <li key={s.id}>
+                <Link href={`/servicios#${s.id}`} className={linkClass}>
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="sm:col-span-2 lg:col-span-3">
+          <h2 className="t-label mb-5 text-muted">Contacto</h2>
+          <ul className="flex flex-col gap-3">
+            <li>
+              <a href={`mailto:${CONTACT.email}`} className={linkClass}>
+                {CONTACT.email}
+              </a>
+            </li>
+            <li>
+              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 text-ink-soft hover:text-ink">
+                <span className="link-underline">WhatsApp · {CONTACT.whatsappDisplay}</span>
+                <Arrow direction="up-right" className="size-3.5" />
+              </a>
+            </li>
+            <li>
+              <a href={CONTACT.calendlyUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 text-ink-soft hover:text-ink">
+                <span className="link-underline">Reservar una videollamada</span>
+                <Arrow direction="up-right" className="size-3.5" />
+              </a>
+            </li>
+          </ul>
+          <p className="t-small mt-6 text-muted">Trabajamos en remoto con empresas de toda España.</p>
+        </div>
+      </div>
+
+      <div className="shell">
+        <div className="flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="t-small text-muted">© {new Date().getFullYear()} Potenaris · potenaris.com</p>
+          <ul className="flex gap-6">
+            {LEGAL.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="t-small link-underline text-muted hover:text-ink">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            {/* Vuelve a abrir el aviso de cookies (solo donde hay analítica) */}
+            <CookieSettingsLink className="t-small link-underline cursor-pointer text-muted hover:text-ink" />
+          </ul>
+        </div>
+      </div>
+
+      {/* Firma: el nombre a todo el ancho como cierre de cada página */}
+      <div aria-hidden className="pointer-events-none select-none overflow-hidden">
+        <p className="shell t-display -mb-[0.1em] text-[clamp(4rem,21vw,19rem)] leading-[1.1] text-mist">
+          Potenaris
+        </p>
+      </div>
     </footer>
   );
 }

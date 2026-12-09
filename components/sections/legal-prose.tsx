@@ -1,13 +1,12 @@
-import { Container } from "@/components/ui/container";
-
-export function LegalProse({ children }: { children: React.ReactNode }) {
+export function LegalProse({ updated, children }: { updated: string; children: React.ReactNode }) {
   return (
-    <section className="relative pb-28 md:pb-40">
-      <Container>
-        <div className="prose-legal mx-auto flex max-w-[720px] flex-col gap-8 text-[15px] leading-[1.75] text-fg-muted [&_h2]:font-display [&_h2]:text-[22px] [&_h2]:font-normal [&_h2]:text-fg [&_h2]:mt-4 [&_p]:text-fg-muted [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_strong]:text-fg [&_strong]:font-medium">
+    <section className="py-16 md:py-24">
+      <div className="shell grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
+        <p className="t-small text-muted lg:col-span-3">Última actualización: {updated}</p>
+        <div className="flex max-w-[68ch] flex-col gap-5 text-ink-soft lg:col-span-8 lg:col-start-5 [&_a]:font-medium [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4 [&_h2]:t-h3 [&_h2]:mt-8 [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5">
           {children}
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

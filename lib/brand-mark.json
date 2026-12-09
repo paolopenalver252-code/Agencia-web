@@ -1,0 +1,21 @@
+{
+  "note": "Símbolo de Potenaris: vectorización del logotipo aportado por el propietario (2026-12-05), con sus colores exactos, los mismos en todas partes. Generado; no retocar a mano.",
+  "colors": {
+    "top": "#0c1118",
+    "bottom": "#0c3858"
+  },
+  "width": 115,
+  "height": 124.6,
+  "black": "M0 77.58L0 48.85C0 48.06 0.42 47.33 1.1 46.94L80.27 1.23C83.31 -0.52 87.09 -0.39 90 1.57L113.76 17.56C114.54 18.08 115 18.95 115 19.88L115 39.44L86.1 56.13L86.1 27.87ZM86.1 48.91L86.1 52.27L82.74 54.21C84.59 53.14 86.1 50.75 86.1 48.91Z",
+  "navy": "M25.6 124.6L25.6 88.93C25.6 87.86 26.17 86.87 27.1 86.33L86.7 51.92L86.7 55.78L66.1 67.67C65.73 67.89 65.5 68.28 65.5 68.71L65.5 78.02L115 49.44L115 70.67C115 72.1 114.24 73.42 113 74.13Z",
+  "lip": "M72.1 60.35L86.7 51.92L86.7 55.78L72.1 64.21Z",
+  "lipFade": [
+    77.1,
+    85.3
+  ],
+  "band": {
+    "yMid": 62.575,
+    "thickness": 30,
+    "length": 86.1
+  }
+}

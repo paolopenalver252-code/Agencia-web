@@ -1,61 +1,45 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fraunces } from "next/font/google";
-import { Navbar } from "@/components/layout/navbar";
+import type { Metadata, Viewport } from "next";
+import { Anton, Inter } from "next/font/google";
+import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { CursorGlow } from "@/components/effects/cursor-glow";
-import { Atmosphere } from "@/components/effects/atmosphere";
-import { ScrollProvider } from "@/components/core/scroll-provider";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { RevealObserver } from "@/components/ui/reveal-observer";
+import { Intro, INTRO_SCRIPT } from "@/components/layout/intro";
+import { CookieConsent } from "@/components/layout/cookie-consent";
+import { OG_BASE } from "@/lib/seo";
+import { CONTACT, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Texto e interfaz: Inter variable (todos los pesos en un archivo).
+// Con el eje óptico (opsz): los titulares usan el corte «display», más cerrado.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Titulares: Anton (un solo peso, sin cursiva).
+const anton = Anton({
+  variable: "--font-anton",
   subsets: ["latin"],
+  weight: "400",
+  display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT", "WONK"],
-});
-
-const title =
-  "POTENARIS — Sistemas de Crecimiento para Clínicas y Centros de Bienestar";
+const title = "Potenaris · Diseño y desarrollo web para empresas";
 const description =
-  "POTENARIS ayuda a clínicas y centros de bienestar a generar más reservas y pacientes con presencia digital, sin depender del boca a boca. Auditoría gratuita.";
+  "Webs profesionales para empresas que transmiten confianza, explican tu valor y facilitan que tus clientes den el siguiente paso. Propuesta por escrito.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: title,
-    template: "%s — POTENARIS",
+    template: "%s · Potenaris",
   },
   description,
-  keywords: [
-    "marketing para clínicas",
-    "sistema de reservas automatizado",
-    "presencia digital centros de bienestar",
-    "SEO local clínicas",
-    "growth systems salud",
-  ],
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title,
-    description:
-      "Más visibilidad local. Más reservas online. Menos dependencia del boca a boca.",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    locale: "es_ES",
-    type: "website",
-  },
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: { ...OG_BASE, title, description, url: "/" },
   twitter: {
     card: "summary_large_image",
     title,
@@ -64,34 +48,81 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#f7f8fa",
+  colorScheme: "light",
+};
+
+// Datos estructurados: solo información real y verificable (sin dirección,
+// reseñas ni valoraciones). Organization y no LocalBusiness: el estudio
+// trabaja en remoto y no publica un local físico.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#estudio`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: CONTACT.email,
+      description,
+      areaServed: { "@type": "Country", name: "España" },
+      knowsLanguage: "es",
+      knowsAbout: ["Diseño web", "Desarrollo web", "Rediseño web", "Presencia en Google", "Reservas y formularios online"],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        email: CONTACT.email,
+        telephone: `+${CONTACT.whatsappNumber}`,
+        availableLanguage: "es",
+        areaServed: "ES",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#web`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: "es-ES",
+      publisher: { "@id": `${SITE_URL}/#estudio` },
+    },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      lang="es-ES"
+      // Sin esto, el scroll suave de globals.css también anima la vuelta arriba al
+      // navegar y la página nueva se queda a mitad de camino (Next 16).
+      data-scroll-behavior="smooth"
+      // RevealObserver y el script de la intro añaden clases a <html>.
+      suppressHydrationWarning
+      className={`${inter.variable} ${anton.variable}`}
     >
-      <body className="min-h-full flex flex-col bg-void">
-        <ScrollProvider>
-          <Atmosphere />
-          <CursorGlow />
-          <Navbar />
-          <main className="relative z-10 flex-1">{children}</main>
-          <Footer />
-        </ScrollProvider>
+      <head>
+        {/* Decide la intro antes de pintar: sin parpadeo del hero */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
+      <body className="flex min-h-svh flex-col">
+        <Intro />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+        <Header />
+        <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
+        <Footer />
+        <CookieConsent />
+        <RevealObserver />
       </body>
     </html>
   );

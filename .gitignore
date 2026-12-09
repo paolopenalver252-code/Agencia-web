@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Claude Code internal tooling (not part of the project)
 .claude/
+!.env.example
+
+# Originales de las fotografías (Met Open Access, CC0): se procesan con scripts/grade-photos.mjs
+/art/

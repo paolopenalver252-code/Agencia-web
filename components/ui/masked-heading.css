@@ -1,0 +1,81 @@
+/* MaskedHeading (components/ui/masked-heading.tsx). Clases aisladas `mh-*`. */
+
+/* El texto real: lo que leen los lectores de pantalla y los buscadores, y lo
+   que se ve si el efecto no llega a montarse. */
+.mh-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.mh-base {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/* Con JS (clase puesta antes de pintar), el texto se oculta hasta que la
+   máscara está colocada; si en 6 s no lo está, vuelve a verse. */
+.mh-js .mh:not([data-mh-ready]) .mh-measure {
+  color: transparent;
+  animation: mh-fallback 0s linear 6s forwards;
+}
+
+.mh[data-mh-ready] .mh-measure,
+.mh[data-mh-ready] .mh-measure * {
+  color: transparent;
+}
+
+@keyframes mh-fallback {
+  to {
+    color: inherit;
+  }
+}
+
+.mh-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.mh-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.mh-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #0b0f14;
+  will-change: transform, filter;
+}
+
+.mh-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Foco: fuera del círculo de luz, la imagen se apaga y pierde color */
+.mh-spot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.mh-spot-tone {
+  background: #808080;
+  mix-blend-mode: saturation;
+  opacity: 0.45;
+}
+
+.mh-spot-dim {
+  background: #0b0f14;
+  opacity: 0.28;
+}

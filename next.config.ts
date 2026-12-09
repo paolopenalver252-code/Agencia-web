@@ -1,7 +1,63 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
+// CSP en modo informe: todo es del propio dominio (next/font autoaloja las
+// fuentes; no hay iframes de terceros) salvo PostHog, la analítica con
+// consentimiento (lib/analytics.ts): envía a su servidor de la UE y puede cargar
+// su configuración desde su CDN; su guía pide *.posthog.com en script-src y
+// connect-src porque sus subdominios cambian. Next inyecta
+// scripts en línea, por eso 'unsafe-inline' (un nonce obligaría a renderizar
+// todo en dinámico). Cuando el QA confirme que no hay violaciones, puede
+// pasarse a "Content-Security-Policy".
+const isDev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://*.posthog.com${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  `connect-src 'self' https://*.posthog.com${isDev ? " ws: wss:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
+  images: {
+    // 75 por defecto; 85 para las maquetas de proyecto (texto de interfaz nítido).
+    qualities: [75, 85],
+  },
+  experimental: {
+    // El formulario de contacto ocupa unos pocos KB.
+    serverActions: { bodySizeLimit: "64kb" },
+  },
+  // Raíz explícita: en desarrollo Turbopack llegó a inferir `app/` como raíz
+  // y dejaba de compilar ("couldn't find the Next.js package").
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
+  async redirects() {
+    return [
+      // "Nosotros" pasó a llamarse "Estudio".
+      { source: "/nosotros", destination: "/estudio", permanent: true },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Content-Security-Policy-Report-Only", value: csp },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
