@@ -23,6 +23,24 @@ const csp = [
   "frame-ancestors 'self'",
 ].join("; ");
 
+// Las variables de PostHog se fijan al compilar: si en la compilación de
+// producción de Vercel faltan o están cruzadas, la web funciona pero sin aviso
+// de cookies ni analítica, sin ningún error. Lo avisa el registro de la
+// compilación (sin mostrar los valores). Mismas reglas que lib/analytics.ts.
+if (process.env.VERCEL_ENV === "production") {
+  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() ?? "";
+  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() ?? "";
+  const problems = [
+    !/^phc_[\w-]+$/.test(token) &&
+      `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ${token ? "no es un token de proyecto (phc_…)" : "no está definida"}`,
+    !/^https:\/\/eu\.(i\.)?posthog\.com\/?$/.test(host) &&
+      `NEXT_PUBLIC_POSTHOG_HOST ${host ? "no es https://eu.i.posthog.com" : "no está definida"}`,
+  ].filter(Boolean);
+  if (problems.length) {
+    console.warn(`\n⚠ PostHog desactivado (sin aviso de cookies ni analítica): ${problems.join("; ")}.\n`);
+  }
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {

@@ -17,14 +17,24 @@ import { SITE_URL } from "@/lib/site";
  *   formulario ni las URL de WhatsApp o email (pueden llevar el mensaje).
  */
 
-const TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+const TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
+const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
+
+/**
+ * Variables bien puestas: un token de proyecto (`phc_…`) y el servidor de la UE
+ * de PostHog (el que promete la política de privacidad). Si faltan o están
+ * cruzadas (ocurrió: el token en la variable del host), la analítica no se
+ * activa, en vez de pedir consentimiento para enviar a una dirección que no es.
+ * La compilación de producción en Vercel avisa de lo mismo (next.config.ts).
+ */
+const CONFIGURED =
+  !!TOKEN && /^phc_[\w-]+$/.test(TOKEN) && !!HOST && /^https:\/\/eu\.(i\.)?posthog\.com\/?$/.test(HOST);
 
 const SITE_HOST = new URL(SITE_URL).hostname;
 
 /** Si la analítica funciona en esta página (producción, variables y dominio). */
 export function analyticsAvailable(): boolean {
-  if (process.env.NODE_ENV !== "production" || !TOKEN || !HOST) return false;
+  if (process.env.NODE_ENV !== "production" || !CONFIGURED) return false;
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
   return host === SITE_HOST || host === `www.${SITE_HOST}`;
