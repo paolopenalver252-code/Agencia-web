@@ -1,24 +1,25 @@
 import { Hero } from "@/components/home/hero";
+import { ScrollLine } from "@/components/home/scroll-line";
 import { Approach } from "@/components/home/approach";
 import { ServicesOverview } from "@/components/home/services-overview";
-import { ScrollLine } from "@/components/home/scroll-line";
-import { FeaturedProjects } from "@/components/home/featured-projects";
-import { MethodTimeline } from "@/components/home/method-timeline";
+import { SoftwareOverview } from "@/components/home/software-overview";
+import { MethodOverview } from "@/components/home/method-overview";
 import { Reasons } from "@/components/home/reasons";
 import { Faq } from "@/components/sections/faq";
 import { FinalCta } from "@/components/sections/final-cta";
 
-export default function Home() {
+export default function HomePage() {
   return (
     <>
       <Hero />
-      {/* La línea de scroll recorre estas dos secciones */}
+      {/* Secciones originales, conservadas tal cual por petición del propietario
+          (2026-12-22). La línea de scroll recorre las dos. */}
       <ScrollLine>
         <Approach />
         <ServicesOverview />
       </ScrollLine>
-      <FeaturedProjects />
-      <MethodTimeline />
+      <SoftwareOverview />
+      <MethodOverview />
       <Reasons />
       <Faq limit={6} />
       <FinalCta />

@@ -39,20 +39,23 @@ export function CookieConsent() {
       aria-modal="false"
       aria-labelledby="cookies-title"
       aria-describedby="cookies-text"
-      className="card fade-in fixed inset-x-3 bottom-3 z-40 p-5 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[26rem] md:p-6"
+      className="fade-in fixed inset-x-3 bottom-3 z-40 border border-ink bg-white p-4 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[26rem] md:p-6"
     >
       <p id="cookies-title" className="font-medium tracking-[-0.01em] text-ink">
         Cookies de analítica
       </p>
       <p id="cookies-text" className="t-small mt-2 text-muted">
-        Si las aceptas, usamos PostHog, con servidores en la Unión Europea, para saber qué páginas se
-        visitan, cuánto tiempo, de dónde llegan las visitas y desde qué tipo de dispositivo. Sin
-        grabaciones ni datos de los formularios. Puedes cambiarlo cuando quieras desde el pie de página.{" "}
+        <span className="md:hidden">Si las aceptas, medimos las visitas con PostHog, en servidores de la UE. Puedes cambiarlo en el pie. </span>
+        <span className="max-md:hidden">
+          Si las aceptas, usamos PostHog, con servidores en la Unión Europea, para saber qué páginas se visitan, cuánto
+          tiempo, de dónde llegan las visitas y desde qué tipo de dispositivo. Sin grabaciones ni datos de los
+          formularios. Puedes cambiarlo cuando quieras desde el pie de página.{" "}
+        </span>
         <Link href="/privacidad#cookies" className="link-underline text-ink">
           Política de privacidad
         </Link>
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 md:mt-5 gap-3">
         <Button variant="secondary" onClick={() => setConsent("denied")}>
           Rechazar
         </Button>

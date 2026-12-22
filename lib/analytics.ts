@@ -192,8 +192,8 @@ type Events = {
   whatsapp_clicked: { placement: string };
   /** Clic en una vía de contacto: el formulario, el email, el teléfono o una videollamada. */
   contact_clicked: { channel: "form" | "email" | "phone" | "videollamada"; placement: string; label: string };
-  /** Un proyecto a la vista: su página o su ficha en el carrusel de la portada. */
-  project_viewed: { project: string; source: "case_page" | "home_carousel"; kind: string };
+  /** Un proyecto a la vista: su ficha en /proyectos. */
+  project_viewed: { project: string; source: "projects_page"; kind: string };
   /** Formulario de contacto enviado correctamente (sin ningún dato del formulario). */
   contact_form_submitted: { form: "contacto" };
 };

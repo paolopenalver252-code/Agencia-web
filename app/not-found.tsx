@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { SHOW_PROJECTS } from "@/lib/site";
 import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { Words } from "@/components/ui/words";
 
 export const metadata: Metadata = {
@@ -14,8 +14,7 @@ export default function NotFound() {
   return (
     <section className="flex min-h-[80svh] items-center pb-20 pt-36">
       <div className="shell">
-        <Eyebrow>Error 404</Eyebrow>
-        <h1 className="words-load t-h1 mt-6 max-w-[24ch]">
+        <h1 className="words-load d-1 max-w-[14ch]">
           <Words>Esta página no existe, o ya no está aquí.</Words>
         </h1>
         <p className="t-lead mt-6 max-w-[44ch] text-muted">
@@ -29,9 +28,11 @@ export default function NotFound() {
           <Button href="/servicios" size="lg" variant="secondary">
             Servicios
           </Button>
-          <Button href="/proyectos" size="lg" variant="secondary">
-            Proyectos
-          </Button>
+          {SHOW_PROJECTS && (
+            <Button href="/proyectos" size="lg" variant="secondary">
+              Proyectos
+            </Button>
+          )}
         </div>
       </div>
     </section>

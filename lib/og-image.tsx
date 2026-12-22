@@ -2,8 +2,8 @@ import MARK from "@/lib/brand-mark.json";
 
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
-const HEADLINE = "Tu empresa, a la altura de lo que ofrece.";
-const SUB = "Diseño y desarrollo web para empresas".toUpperCase();
+const HEADLINE = "Diseñamos webs y software para empresas.";
+const SUB = "Diseño y desarrollo web y software";
 const FOOT = "Propuesta por escrito · Diseño a medida · Trato directo";
 
 /**
@@ -44,7 +44,7 @@ export async function renderOgImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px 72px",
-        background: "#f7f8fa",
+        background: "#ffffff",
         color: "#111827",
         fontFamily: fonts.length ? "Inter" : undefined,
       }}
@@ -66,7 +66,7 @@ export async function renderOgImage() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-        <div style={{ display: "flex", fontSize: 22, fontWeight: 500, color: "#173d63", letterSpacing: 2.4 }}>
+        <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: "#173d63", letterSpacing: -0.4 }}>
           {SUB}
         </div>
         <div style={{ display: "flex", fontSize: 84, fontWeight: 600, lineHeight: 1.04, letterSpacing: -3.4, maxWidth: 940 }}>
@@ -79,11 +79,11 @@ export async function renderOgImage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderTop: "2px solid #e7edf3",
+          borderTop: "2px solid #b7c3ce",
           paddingTop: 24,
           fontSize: 22,
           fontWeight: 500,
-          color: "#545e6c",
+          color: "#55606e",
         }}
       >
         <span>{FOOT}</span>

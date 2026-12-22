@@ -66,42 +66,42 @@ export const AFTER_LAUNCH =
 /**
  * Compromisos verificables: cómo trabajamos, no cifras. `proof` completa la
  * frase «Lo compruebas…»: dónde o cuándo puede comprobarlo el cliente; sale de
- * los propios pasos del método, no añade promesas. `icon` elige el icono de
+ * los propios pasos del método, no añade promesas. `photo` elige la fotografía de
  * la portada (components/home/reasons.tsx).
  */
 export const REASONS = [
   {
-    icon: "propuesta",
+    photo: "propuesta",
     title: "Propuesta cerrada antes de empezar",
     text: "Sabes qué incluye el proyecto, cuándo se entrega cada fase y cuál es la inversión antes de comprometerte a nada.",
     proof: "en la propuesta por escrito",
   },
   {
-    icon: "trato",
+    photo: "trato",
     title: "Hablas con quien hace el trabajo",
     text: "Sin intermediarios ni cuentas que cambian de manos. Quien diseña y desarrolla tu web es quien responde a tus mensajes.",
     proof: "desde la primera conversación",
   },
   {
-    icon: "diseno",
+    photo: "diseno",
     title: "Diseño a medida, sin plantillas",
     text: "Cada web parte de tu empresa y de tus clientes. No adaptamos tu marca a un tema comprado.",
     proof: "en los diseños que revisas",
   },
   {
-    icon: "tecnologia",
+    photo: "tecnologia",
     title: "Tecnología actual",
     text: "Webs rápidas, accesibles y fáciles de mantener, construidas con las mismas herramientas que esta web.",
     proof: "navegando por esta web",
   },
   {
-    icon: "propiedad",
+    photo: "propiedad",
     title: "Tu web es tuya",
     text: "Al completar el proyecto y su pago, la web, el contenido, el dominio y los accesos son tuyos.",
     proof: "en la entrega, con todos los accesos",
   },
   {
-    icon: "promesas",
+    photo: "promesas",
     title: "Promesas que se pueden cumplir",
     text: "No garantizamos posiciones en Google ni un número de clientes. Nos comprometemos con un trabajo bien hecho y bien explicado.",
     proof: "en lo que promete la propuesta",

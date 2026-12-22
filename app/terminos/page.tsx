@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function TerminosPage() {
   return (
     <>
-      <PageIntro eyebrow="Legal" title="Términos y condiciones" />
+      <PageIntro title="Términos y condiciones" />
       <LegalProse updated="27 de octubre de 2026">
         <p>
           Estos términos regulan el uso de este sitio web y la contratación de los servicios de Potenaris.
@@ -46,7 +46,7 @@ export default function TerminosPage() {
         <p>
           Los entregables desarrollados específicamente para un cliente pasan a ser de su propiedad una vez
           completado el pago acordado, salvo las herramientas o sistemas de uso interno de Potenaris. Los
-          contenidos de este sitio web, incluidos los proyectos conceptuales, pertenecen a Potenaris.
+          contenidos de este sitio web, incluidas las demos y propuestas, pertenecen a Potenaris.
         </p>
 
         <h2>Contacto</h2>

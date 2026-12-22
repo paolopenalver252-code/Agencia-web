@@ -1,29 +1,30 @@
+import Link from "next/link";
 import { PageIntro } from "@/components/sections/page-intro";
-import { SectionHead } from "@/components/sections/section-head";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Button } from "@/components/ui/button";
-import { REASONS } from "@/lib/content/method";
+import { RevealImage } from "@/components/ui/reveal-image";
+import { Arrow } from "@/components/ui/arrow";
+import { Words } from "@/components/ui/words";
 import { pageMetadata } from "@/lib/seo";
 import { PRIMARY_CTA } from "@/lib/site";
-import { Words } from "@/components/ui/words";
+import codigo from "@/public/images/compromisos/tecnologia.webp";
+import oficio from "@/public/images/compromisos/promesas.webp";
 
 export const metadata = pageMetadata({
-  title: "Quiénes somos: estudio de diseño y desarrollo web",
+  title: "Quiénes somos: diseño web y software propio",
   description:
-    "Potenaris es un estudio independiente de diseño y desarrollo web que trabaja en remoto con empresas de toda España: trato directo, un proceso claro y webs a medida.",
+    "Potenaris es un estudio independiente que diseña y programa webs a medida y desarrolla software propio. Trabajamos en remoto con empresas de toda España y con trato directo.",
   path: "/estudio",
 });
-
-const FACTS = [
-  { label: "Qué somos", value: "Un estudio independiente de diseño y desarrollo web" },
-  { label: "Dónde", value: "En remoto, con empresas de toda España" },
-  { label: "Cómo", value: "Trato directo, de la primera conversación a la entrega" },
-];
 
 const SECTORS = [
   {
     title: "Salud y bienestar",
     text: "Centros de fisioterapia, osteopatía, estética y bienestar, donde la confianza se decide antes de la primera visita.",
+  },
+  {
+    title: "Inmobiliarias y concesionarios",
+    text: "Negocios con catálogo, donde encontrar el inmueble o el coche tiene que ser tan fácil como preguntar por él.",
   },
   {
     title: "Servicios profesionales",
@@ -46,102 +47,67 @@ export default function EstudioPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Potenaris"
         title="Un estudio pequeño, a propósito."
-        lead="Potenaris diseña y desarrolla webs para empresas que quieren presentarse a la altura de lo que ofrecen. Sin capas intermedias: quien diseña y construye tu web es quien habla contigo."
+        lead="Quien diseña y programa tu web es quien habla contigo, de la primera conversación a la entrega. Trabajamos en remoto, con empresas de toda España."
         actions={
           <Button href={PRIMARY_CTA.href} size="lg" arrow>
             {PRIMARY_CTA.label}
           </Button>
         }
-        aside={
-          <dl className="card divide-y divide-line">
-            {FACTS.map((f) => (
-              <div key={f.label} className="p-5 md:p-6">
-                <dt className="t-label text-muted">{f.label}</dt>
-                <dd className="mt-1.5 font-medium text-ink">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        }
       />
 
-      <section aria-labelledby="origen-title" className="section-y bg-surface">
-        <div className="shell grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
+      <section aria-labelledby="origen-title" className="shell grid grid-cols-1 gap-7 py-12 md:gap-12 md:py-28 lg:grid-cols-12 lg:gap-10">
+        <RevealImage src={codigo} alt="Un portátil con código en pantalla." sizes="(min-width: 1024px) 56vw, 92vw" className="aspect-[4/3] lg:col-span-7" eager />
+        <div className="flex flex-col justify-end lg:col-span-4 lg:col-start-9">
+          <h2 id="origen-title" className="d-3" data-reveal="words">
+            <Words>Quien aún no es tu cliente no puede ver la calidad de tu trabajo. Solo ve tu web.</Words>
+          </h2>
+          <p className="mt-6 text-muted" data-reveal>
+            Muchas empresas hacen un trabajo excelente y se presentan con textos genéricos, una estructura de hace años y
+            un camino confuso hasta el contacto. Potenaris existe para cerrar esa distancia.
+          </p>
+          <p className="mt-4 text-muted" data-reveal>
+            Y como conocemos cómo trabajan esos negocios por dentro, también construimos software para ellos. El primero es
+            un CRM que se adapta a cada negocio.
+          </p>
+          <Link href="/software" className="group mt-6 inline-flex items-center gap-2.5 self-start font-medium">
+            <span className="link-line">Potenaris Software</span>
+            <Arrow className="arrow-nudge" />
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="sectores-title" className="section-y bg-surface">
+        <div className="shell">
+          <h2 id="sectores-title" className="d-2 max-w-[16ch]" data-reveal="words">
+            <Words>Empresas a las que se elige por confianza.</Words>
+          </h2>
+          <ul className="mt-8 md:mt-20">
+            {SECTORS.map((s) => (
+              <li key={s.title} data-reveal className="grid grid-cols-1 gap-3 border-t border-line-strong py-7 max-md:gap-1.5 max-md:py-5 md:py-9 lg:grid-cols-12 lg:gap-10">
+                <h3 className="d-3 lg:col-span-6">{s.title}</h3>
+                <p className="max-w-[48ch] text-muted lg:col-span-5 lg:col-start-8 lg:pt-2">{s.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="criterio-title" className="section-y">
+        <div className="shell grid grid-cols-1 gap-8 md:gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
-            <h2 id="origen-title" className="t-display max-w-[32ch] text-balance text-[clamp(2rem,1.4rem+2.2vw,3.25rem)] leading-[1.12] tracking-[0.006em]" data-reveal="words">
-              <Words>Quien aún no es tu cliente no puede ver la calidad de tu trabajo. Solo ve tu web.</Words>
+            <h2 id="criterio-title" className="d-2 max-w-[12ch]" data-reveal="words">
+              <Words>Lo que decidimos no hacer.</Words>
             </h2>
+            <ul className="mt-7 border-t border-line-strong md:mt-16">
+              {NOT_DOING.map((item) => (
+                <li key={item} data-reveal className="d-4 border-b border-line-strong py-6 max-md:py-4 max-md:text-[1.125rem]">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="t-lead flex flex-col gap-6 text-muted lg:col-span-5 lg:col-start-8">
-            <p data-reveal>
-              Muchas empresas hacen un trabajo excelente y se presentan con una web que no lo refleja: textos
-              genéricos, una estructura de hace años y un camino confuso hasta el contacto.
-            </p>
-            <p data-reveal>
-              Potenaris existe para cerrar esa distancia. Combinamos estrategia, diseño y desarrollo para que la
-              calidad de una empresa se perciba desde la primera visita y para que contactarla resulte sencillo.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="sectores-title" className="section-y border-t border-line">
-        <div className="shell">
-          <SectionHead
-            eyebrow="Con quién trabajamos"
-            id="sectores-title"
-            title="Empresas que venden confianza."
-            lead="Conocemos especialmente los sectores donde el cliente decide por la seriedad que percibe, pero no limitamos la marca a uno solo."
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-3">
-            {SECTORS.map((s, i) => (
-              <li
-                key={s.title}
-                data-reveal
-                style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
-                className="card flex flex-col p-7 md:p-8"
-              >
-                <span className="t-small font-semibold tabular-nums text-brand">0{i + 1}</span>
-                <h3 className="t-h3 mt-6">{s.title}</h3>
-                <p className="mt-3 text-muted">{s.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="criterio-title" className="section-y border-t border-line bg-surface">
-        <div className="shell grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-          <SectionHead
-            layout="stack"
-            eyebrow="Criterio"
-            id="criterio-title"
-            title="Lo que decidimos no hacer."
-            className="lg:col-span-5"
-          />
-          <ul className="lg:col-span-6 lg:col-start-7">
-            {NOT_DOING.map((item) => (
-              <li key={item} data-reveal className="t-h4 flex gap-4 border-b border-line py-5 font-medium first:border-t">
-                <span aria-hidden className="mt-[0.7rem] h-px w-4 shrink-0 bg-brand" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="principios-title" className="section-y border-t border-line">
-        <div className="shell">
-          <SectionHead eyebrow="Principios" id="principios-title" title="Cómo trabajamos contigo." />
-          <ul className="mt-12 grid grid-cols-1 gap-x-10 md:grid-cols-2 lg:grid-cols-3">
-            {REASONS.map((r) => (
-              <li key={r.title} data-reveal className="border-t border-line py-8">
-                <h3 className="t-h4">{r.title}</h3>
-                <p className="mt-2 max-w-[38ch] text-muted">{r.text}</p>
-              </li>
-            ))}
-          </ul>
+          <RevealImage src={oficio} alt="Cepillos de carpintero sobre un banco de trabajo." sizes="(min-width: 1024px) 40vw, 92vw" className="aspect-[4/3] self-end md:aspect-[4/5] lg:col-span-5 lg:col-start-8" position="60% 50%" />
         </div>
       </section>
 

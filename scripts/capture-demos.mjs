@@ -1,105 +1,71 @@
-// Fotografía el hero de cada demo publicada para el carrusel de la portada.
-// Las URL son las de lib/content/demos.ts; los recortes van en píxeles de la
-// captura a 1440×900.
+// Capturas de los trabajos (lib/content/demos.ts) para la web.
+// Uso: node scripts/capture-demos.mjs [slug ...]
 //
-// Las demos que aún no están publicadas se fotografían desde su carpeta local
-// (junto a la de esta web, en el escritorio): `local(...)` abre su index.html y
-// `served(...)` sirve una carpeta compilada (Tu Belleza Holística es Astro:
-// antes, `npm run build` en su carpeta). Cámbialas por su URL cuando se
-// publiquen, también en lib/content/demos.ts.
-//
-// La web de Potenaris no muestra precios ni «gratis», tampoco dentro de una
-// imagen. Atom Sport se recorta para dejar fuera sus tarifas. En Pisos y Casas
-// se oculta, antes de la captura, el pie de foto del hero, que lleva el precio
-// de un inmueble (`hide`: un selector, o una expresión para ocultar el bloque
-// de texto más pequeño que la contenga): ningún recorte lo deja fuera sin cortar
-// el titular. Revisa siempre las capturas: las demos cambian.
-//
-// Uso: node scripts/capture-demos.mjs [slug ...]   (sin slugs, todas)
+// Van a public/images/proyectos/<slug>-{escritorio,detalle,movil}.webp. Las de escritorio
+// y móvil son también las pantallas de los escenarios: tras regenerarlas, ejecutar
+// node scripts/render-scenes.mjs. Ninguna captura debe mostrar precios ni «gratis».
 import { chromium } from "playwright";
 import sharp from "sharp";
-import { mkdir, readFile, stat } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdir } from "node:fs/promises";
 
 const local = (folder) => new URL(`../../${folder}/index.html`, import.meta.url).href;
 
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-  ".woff2": "font/woff2",
-  ".mp4": "video/mp4",
-};
-const servers = [];
-/** Sirve una carpeta compilada (con rutas absolutas, como /_astro/…) en un puerto libre. */
-const served = (folder) => async () => {
-  const root = fileURLToPath(new URL(`../../${folder}/`, import.meta.url));
-  const server = createServer(async (req, res) => {
-    let path = normalize(join(root, decodeURIComponent(new URL(req.url, "http://x").pathname)));
-    if (!path.startsWith(root)) return res.writeHead(403).end();
-    try {
-      if ((await stat(path)).isDirectory()) path = join(path, "index.html");
-      res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(await readFile(path));
-    } catch {
-      res.writeHead(404).end();
-    }
-  });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  servers.push(server);
-  return `http://127.0.0.1:${server.address().port}/`;
-};
-
-const out = "public/images/trabajos";
-const WIDTH = 960;
+/** `detail`: titular de la sección que se fotografía como detalle. `hide`: lo que lleva un precio. */
 const DEMOS = [
-  { slug: "tu-belleza-holistica", url: served("seleni web/dist") },
-  { slug: "atom-sport", url: "https://atomsport.vercel.app/", crop: { left: 80, top: 0, width: 1280, height: 800 } },
-  { slug: "dosban-motor", url: "https://dosbanmotor.vercel.app/" },
-  { slug: "sensauto-motor", url: local("sensauto motor") },
-  { slug: "pisos-y-casas", url: local("inmobiliaria pisosycasas"), hide: ".hero__caption" },
-  { slug: "amar-estudio-pilates", url: local("Amar studio pilates") },
+  { slug: "sensauto-motor", url: local("sensauto motor"), detail: "¿Buscas tu próximo coche?", top: 210 },
+  { slug: "atom-sport", url: "https://atomsport.vercel.app/", price: /DESDE[\s\S]*€/i, crop: { left: 0, top: 45, width: 1366, height: 854 }, detail: "Cinco formas", top: 170 },
+  { slug: "pisos-y-casas", url: local("inmobiliaria pisosycasas"), hide: ".hero__caption", detail: "Todo en una sola oficina", top: 190 },
+  { slug: "amar-estudio-pilates", url: local("Amar studio pilates"), detail: "Entrenar.", top: 260 },
 ];
 
-await mkdir(out, { recursive: true });
-// Sin los navegadores de Playwright descargados, usa Edge (viene con Windows)
-const browser = await chromium.launch().catch(() => chromium.launch({ channel: "msedge" }));
 const only = process.argv.slice(2);
-for (const { slug, url, crop, hide } of DEMOS.filter((d) => !only.length || only.includes(d.slug))) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-ES" });
-  const page = await context.newPage();
-  await page.goto(typeof url === "function" ? await url() : url, { waitUntil: "load", timeout: 45000 });
-  // Las demos tienen su propia entrada animada: se espera a que acabe.
-  await page.waitForTimeout(6500);
-  if (typeof hide === "string") {
-    const hidden = await page.$$eval(hide, (els) => els.map((el) => (el.style.visibility = "hidden")).length);
-    if (!hidden) throw new Error(`${slug}: no se encontró ${hide}`);
-  } else if (hide) {
-    // Oculta el bloque de texto más pequeño que contiene la expresión.
-    const hidden = await page.evaluate(
-      ([source, flags]) => {
-        const re = new RegExp(source, flags);
-        const blocks = [...document.querySelectorAll("p, li, div")].filter(
-          (el) => re.test(el.textContent) && ![...el.children].some((c) => re.test(c.textContent)),
-        );
-        for (const el of blocks) el.style.visibility = "hidden";
-        return blocks.length;
-      },
-      [hide.source, hide.flags],
-    );
-    if (!hidden) throw new Error(`${slug}: no se encontró el texto que hay que ocultar`);
-  }
-  let image = sharp(await page.screenshot());
-  if (crop) image = image.extract(crop);
-  const info = await image.resize(WIDTH).webp({ quality: 82, effort: 6 }).toFile(`${out}/${slug}.webp`);
-  console.log(slug, `${info.width}×${info.height}`, `${Math.round(info.size / 1024)} KB`);
-  await context.close();
-}
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: "msedge" }));
+await captureCases();
 await browser.close();
-for (const server of servers) server.close();
+
+async function open({ slug, url, hide, price }, options) {
+  const context = await browser.newContext({ locale: "es-ES", ...options });
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "load", timeout: 45000 });
+  await page.waitForTimeout(5500);
+  if (hide) await page.$$eval(hide, (els) => els.forEach((el) => (el.style.visibility = "hidden")));
+  // Franja del hero con la tarifa (solo se ve en escritorio)
+  if (price && options.viewport.width > 1000) {
+    const hidden = await page.evaluate(([source, flags]) => {
+      const re = new RegExp(source, flags);
+      const el = [...document.querySelectorAll("ul, dl, div")].filter((e) => re.test(e.textContent) && e.getBoundingClientRect().top > 700).at(0);
+      if (el) el.style.visibility = "hidden";
+      return Boolean(el);
+    }, [price.source, price.flags]);
+    if (!hidden) throw new Error(`${slug}: no se encontró el bloque con la tarifa`);
+  }
+  return page;
+}
+
+async function captureCases() {
+  const out = "public/images/proyectos";
+  await mkdir(out, { recursive: true });
+  const save = async (image, name, width) => {
+    const info = await image.resize({ width, withoutEnlargement: true }).webp({ quality: 80, effort: 6 }).toFile(`${out}/${name}.webp`);
+    console.log(name, `${info.width}×${info.height}`, `${Math.round(info.size / 1024)} KB`);
+  };
+  await Promise.all(
+    DEMOS.filter((d) => !only.length || only.includes(d.slug)).map(async (demo) => {
+      const scale = 1.5;
+      const page = await open(demo, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: scale });
+      let shot = sharp(await page.screenshot());
+      if (demo.crop) shot = shot.extract(Object.fromEntries(Object.entries(demo.crop).map(([k, v]) => [k, Math.round(v * scale)])));
+      await save(shot, `${demo.slug}-escritorio`, 2000);
+
+      for (const [name, text, top] of [["detalle", demo.detail, demo.top]]) {
+        const title = page.getByText(text, { exact: false }).filter({ visible: true }).first();
+        await title.evaluate((el, y) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - y, behavior: "instant" }), top);
+        await page.waitForTimeout(2600);
+        await save(sharp(await page.screenshot()), `${demo.slug}-${name}`, 1600);
+      }
+
+      const phone = await open(demo, { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await save(sharp(await phone.screenshot()), `${demo.slug}-movil`, 780);
+    }),
+  );
+}

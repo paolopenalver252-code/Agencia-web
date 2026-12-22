@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
 /* ==========================================================
-   POTENARIS — SISTEMA DE DISEÑO (v5, corporativo claro)
-   Blanco roto y blanco dominan; el azul corporativo es la
-   identidad y el color de toda interacción principal. El verde
-   solo aparece con una función (confirmación, aprobación).
+   POTENARIS — SISTEMA DE DISEÑO (v7, 2026-12-22)
+   Dos capas que comparten colores, contenedor e Inter:
+   · La original (v5): Enfoque, línea de scroll, Servicios y la cinta se
+     conservan EXACTAMENTE como se publicaron, por petición expresa del
+     propietario. Usan t-*, Anton, .scroll-*, .svc-*, .manifesto-word y
+     .marquee: no tocar esas reglas.
+   · La nueva (bloque «CAPA NUEVA», al final): todo lo demás, a partir de
+     clay.global y ramotion.com. Titulares d-*.
    ========================================================== */
 
 @theme {
@@ -142,58 +146,6 @@ body {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.03em;
-}
-
-@utility t-hero {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-synthesis: none;
-  font-feature-settings: normal;
-  text-transform: uppercase;
-  font-size: clamp(2.75rem, 1.5rem + 5vw, 6rem);
-  line-height: 1.04;
-  letter-spacing: 0.004em;
-  text-wrap: balance;
-}
-
-/* Titular del hero (2026-12-05, composición tipográfica de Brandly, por
-   petición del propietario): Anton en mayúsculas, negro, interlineado y
-   tracking cerrados. Un bloque gráfico, no un encabezado. El tamaño sale del
-   ancho de su línea más larga («MERECE UNA WEB»): 6,11em con este tracking.
-   Va al 85 % del máximo (lo que llenaría el hueco hasta la escultura o todo el
-   ancho): un poco más pequeño, por petición del propietario (2026-12-05). */
-@utility t-hero-xl {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-synthesis: none;
-  font-feature-settings: normal;
-  text-transform: uppercase;
-  line-height: 0.88;
-  letter-spacing: -0.025em;
-
-  /* Móvil y tableta (el texto va encima de la foto): el 85 % del ancho del
-     hero menos sus márgenes. En unidades del contenedor (`@container` en
-     hero.tsx), no vw: el vw incluye la barra de desplazamiento */
-  font-size: calc(0.85 * 100cqw / 6.11);
-
-  /* Escritorio: el titular comparte fila con la escultura (desplazada 7vw a la
-     derecha en hero.tsx). El máximo lo dejaría a unos 24 px de la nariz. La
-     nariz está al 63,1 % del ancho de la foto (1376 × 768), que cubre el hero
-     (alto: 100svh − 70 px, sin pasar del 75vw, mínimo 640) alineada a la
-     derecha; el titular empieza a 2,5rem del borde. Límites: la nariz con la
-     foto ajustada al alto (1.º) y al ancho (2.º), y el alto del hero, para que
-     quepan el antetítulo y las acciones (3.º). Si cambias la foto, el
-     desplazamiento o el texto, vuelve a medirlo */
-  @media (min-width: 64rem) {
-    font-size: calc(
-      0.85 *
-        min(
-          (107vw - 0.6615 * max(640px, min(100svh - 70px, 75vw)) - 2.5rem - 48px) / 6.11,
-          (70.08vw - 2.5rem - 48px) / 6.11,
-          (max(640px, min(100svh - 4.375rem, 75vw)) - 20rem) / 2.64
-        )
-    );
-  }
 }
 
 @utility t-h1 {
@@ -508,25 +460,6 @@ body > footer {
   animation-delay: calc(var(--i, 0) * 45ms + 80ms);
 }
 
-/* Fotografía del hero: acercamiento lento al cargar (solo transform; la
-   imagen es el LCP y no se oculta nunca) */
-@keyframes hero-zoom {
-  from {
-    transform: scale(1.06);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* La capa de tramado (DitherVeil) hace el mismo acercamiento que la foto:
-   así puede aparecer desde el principio sin descuadrarse */
-.hero-photo img,
-.hero-photo .dither-veil {
-  transform-origin: 80% 50%;
-  animation: hero-zoom 2.6s var(--ease-out-expo) both;
-}
-
 /* Cinta de capacidades: bucle continuo, se detiene al pasar el cursor */
 @keyframes marquee {
   to {
@@ -814,147 +747,419 @@ html:not(.js) .svc-name {
 }
 
 /* ==========================================================
-   MÉTODO — recorrido de la portada (method-timeline.tsx,
-   timeline-progress.tsx). Solo con el recorrido activo
-   (`data-live` en la sección) hay paso actual.
+   CAPA NUEVA (2026-12-22) — todo menos Enfoque, línea, Servicios y cinta
+   Referencias: clay.global (aire, un solo objeto, titular descriptivo) y
+   ramotion.com (escala comercial, trabajos sobre escenarios, píldoras).
+   Inter en corte display, semigrueso y cerrado; Anton solo en las cifras
+   del método, como eco de los datos de Enfoque.
    ========================================================== */
 
-/* Punta de la línea */
-.method-tip {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  margin: -0.28rem 0 0 -0.28rem;
-  border-radius: 50%;
-  background: var(--color-brand);
-  box-shadow:
-    0 0 0 4px rgb(23 61 99 / 0.12),
-    0 0 14px 2px rgb(47 107 255 / 0.45);
-  transition: opacity 0.3s ease;
+@theme {
+  /* Fondo del hero y de las cabeceras. Es también el fondo de los objeto 3D (STAGE en hero-object.ts):
+     si cambia, cambiarlo allí y volver a generar la imagen fija. */
+  --color-stage: #f6f7fc;
+  --radius-image: 0.75rem;
+  --font-hero: var(--font-google-sans), var(--font-inter), system-ui, sans-serif;
 }
 
-/* El número del paso actual late */
-.method-node::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid var(--color-brand);
-  opacity: 0;
-  pointer-events: none;
-}
+/* Titular del hero: medido para que «y software para crecer» quepa en una línea
+   (9,2em de ancho). Si cambia el texto, volver a medirlo. */
+@utility d-hero {
+  font-family: var(--font-hero);
+  font-weight: 600;
+  font-size: calc((100cqw - 2.5rem) / 9.7);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #07090f;
 
-[data-current] > .method-node::after {
-  animation: method-ping 2.4s var(--ease-out-expo) infinite;
-}
-
-@keyframes method-ping {
-  0% {
-    opacity: 0.6;
-    transform: scale(1);
+  @media (min-width: 40rem) {
+    font-size: calc((100cqw - 2.5rem) / 11.5);
   }
-  75%,
-  100% {
-    opacity: 0;
-    transform: scale(1.85);
+  /* La letra trae un hueco a su izquierda: sin él, la «D» empieza justo en el margen */
+  @media (min-width: 48rem) {
+    margin-left: -0.085em;
+  }
+  @media (min-width: 64rem) {
+    font-size: clamp(3.4rem, 5.6vw, 8.25rem);
+    white-space: nowrap;
   }
 }
 
-/* El paso actual, sobre una superficie blanca que pasa de uno a otro */
-.method-body {
-  isolation: isolate;
+/* Cierre de página: el mismo peso de titular, a otra escala */
+@utility d-close {
+  font-weight: 600;
+  font-size: clamp(2.875rem, 1.35rem + 5.6vw, 6.25rem);
+  line-height: 1;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
 }
 
-.method-body::before {
-  content: "";
-  position: absolute;
-  inset: 0.5rem -0.75rem;
-  z-index: -1;
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  opacity: 0;
-  transform: scale(0.985);
-  transition:
-    opacity 0.5s ease,
-    transform 0.7s var(--ease-out-expo);
+@utility d-1 {
+  font-weight: 600;
+  font-size: clamp(2.5rem, 1.45rem + 4.1vw, 5.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
 }
 
-@media (width >= 48rem) {
-  .method-body::before {
-    inset-inline: -1.5rem;
+@utility d-2 {
+  font-weight: 600;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  line-height: 1.07;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+@utility d-3 {
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  line-height: 1.16;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+@utility d-4 {
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.026em;
+}
+
+/* Enlace con la línea ya puesta; se retira y vuelve al pasar el cursor */
+@utility link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s var(--ease-out-expo);
+}
+
+.group:hover .link-line {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+/* Imágenes: suben un poco y la fotografía se asienta dentro del marco */
+[data-reveal="image"] {
+  overflow: hidden;
+  border-radius: var(--radius-image);
+  transition-duration: 1.1s;
+}
+
+.image-inner {
+  transition: transform 1.6s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready [data-reveal="image"]:not([data-revealed]) .image-inner {
+  transform: scale(1.09);
+}
+
+.zoom {
+  transition: transform 1.2s var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .group:hover .zoom {
+    transform: scale(1.025);
   }
 }
 
-[data-current] > .method-body::before {
-  opacity: 1;
-  transform: none;
-}
-
-/* Tramos del indicador: uno por paso; el punto verde marca los que
-   necesitan aprobación */
-.method-seg {
+/* HERO — titular en dos líneas y objeto 3D (hero.tsx, hero-scene.tsx). Con
+   `hero-3d` la sección es más alta que la pantalla: el contenido se queda fijo
+   mientras las piezas se separan y sale con ellas abriéndose. */
+.hero-pin {
   position: relative;
-  display: block;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--color-line-strong);
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
 }
 
-.method-seg-fill {
+.hero-3d .hero-track {
+  height: calc(max(34rem, 100lvh) + 75svh);
+}
+
+/* lvh: al ocultarse la barra del navegador en el móvil sigue llenando la pantalla */
+.hero-3d .hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+}
+
+.hero-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  padding-top: clamp(7rem, 17svh, 9.5rem);
+}
+
+.hero-canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-canvas {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--color-brand);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease-out-expo);
+  width: 100%;
+  height: 100%;
+  opacity: 0;
 }
 
-[data-on] > .method-seg-fill {
-  transform: none;
-}
-
-.method-seg-mark {
+/* Cuadro de 4,6 unidades: repite el encuadre de la escena (`unit`, cx y cy en
+   hero-object.ts) para que la imagen y el lienzo coincidan al fundirse */
+.hero-still {
+  --unit: min(82cqw / 3.45, 52cqh / 3.85);
   position: absolute;
   left: 50%;
-  top: 9px;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: var(--color-success);
-  opacity: 0.35;
-  transition: opacity 0.4s ease;
+  top: 63%;
+  width: calc(4.6 * var(--unit));
+  max-width: none;
+  height: auto;
+  translate: -50% -50%;
 }
 
-[data-on] > .method-seg-mark {
+[data-live] > .hero-canvas {
   opacity: 1;
+  transition: opacity 0.4s linear;
+}
+
+[data-live] .hero-still {
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
+}
+
+/* Se mueven con el scroll: en su propia capa no se vuelven a pintar */
+.hero-3d .d-hero {
+  will-change: transform, opacity;
+}
+
+.hero-3d .hero-veil {
+  will-change: opacity;
+}
+
+/* Velo azul en el lado izquierdo, hasta un cuarto de la página, más vivo en las
+   esquinas. Muy leve a propósito (propietario, 2026-12-22) */
+.hero-veil {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(26%, 8rem);
+  pointer-events: none;
+  background:
+    radial-gradient(100% 52% at 0 0, rgb(74 128 236 / 0.11), rgb(74 128 236 / 0.068) 25%, rgb(74 128 236 / 0.031) 52%, rgb(74 128 236 / 0.009) 78%, transparent),
+    radial-gradient(100% 52% at 0 100%, rgb(74 128 236 / 0.11), rgb(74 128 236 / 0.068) 25%, rgb(74 128 236 / 0.031) 52%, rgb(74 128 236 / 0.009) 78%, transparent),
+    linear-gradient(to right, rgb(74 128 236 / 0.08), rgb(74 128 236 / 0.048) 28%, rgb(74 128 236 / 0.02) 58%, rgb(74 128 236 / 0.006) 82%, transparent);
+}
+
+.hero-still {
+  animation: still-in 1.2s var(--ease-out-expo) both;
+}
+
+@keyframes still-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Con la intro y 3D, la imagen no asoma: las piezas llegan separadas y encajan */
+.intro-hold.hero-3d .hero-still {
+  visibility: hidden;
+}
+
+@media (min-width: 64rem) {
+  .hero-stage {
+    display: flex;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  .hero-stage > .wide {
+    margin-top: -1.5svh;
+  }
+
+  .hero-still {
+    --unit: min(33cqw / 3.45, 74cqh / 3.85);
+    left: 80%;
+    top: 52.5%;
+  }
+}
+
+/* Márgenes de la cabecera y del hero. En tableta y ordenador, algo separados del borde y
+   con el símbolo en la misma línea que la «D» del titular (propietario, 2026-12-22) */
+@utility wide {
+  width: 100%;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 48rem) {
+    padding-inline: clamp(3.25rem, 4.8vw, 6.4rem);
+  }
+}
+
+/* ==========================================================
+   MÓVIL (menos de 48rem) — pensado aparte, no reducido del escritorio
+   (propietario, 2026-12-22): menos elementos a la vez, una sola acción
+   por pantalla, listas que se deslizan y nada de 3D en tiempo real.
+   ========================================================== */
+.swipe {
+  list-style: none;
+}
+
+@media (max-width: 47.99rem) {
+  /* Hero: titular arriba, objeto en el centro y el botón al alcance del pulgar */
+  .hero-stage {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(6.25rem, 15svh, 8.5rem);
+  }
+
+  .hero-still {
+    display: none;
+  }
+
+  .hero-pieces {
+    --frame: min(90cqw, 54cqh);
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    place-items: center;
+  }
+
+  .hero-frame {
+    position: relative;
+    width: var(--frame);
+    height: var(--frame);
+    animation: still-in 0.8s var(--ease-out-expo) both;
+  }
+
+  /* Cada pieza sabe hacia dónde se separa (--x, --y) */
+  .hero-piece {
+    position: absolute;
+    transition:
+      transform 1.5s var(--ease-out-expo),
+      opacity 0.6s linear;
+  }
+
+  .hero-piece img {
+    width: 100%;
+    height: auto;
+  }
+
+  .intro-hold .hero-piece {
+    transform: translate3d(calc(var(--x) * 1.3), calc(var(--y) * 1.3), 0);
+    opacity: 0;
+    transition: none;
+  }
+
+  .hero-action {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  /* Listas que se deslizan con el dedo, de borde a borde y con la siguiente asomando */
+  .swipe {
+    display: flex;
+    gap: 0.875rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .swipe::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swipe > li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+
+  /* Al deslizar, la tarjeta ya está: nada entra animado */
+  .swipe [data-reveal],
+  .swipe .image-inner {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* La segunda acción pasa a enlace: un solo botón grande por bloque */
+  .btn-soft {
+    height: 3rem;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  /* El scroll ya da la transición: sin arrancar una por palabra */
+  .manifesto-word {
+    transition: none;
+  }
+
+  /* Campos opcionales del formulario: plegados solo si hay JS para abrirlos */
+  .js .form-extra,
+  html:not(.js) .form-more {
+    display: none;
+  }
+
+  /* La línea azul cruzaba el texto en columnas estrechas */
+  .scroll-line {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  .hero-float {
+    animation: hero-float calc(6s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.9s) infinite alternate;
+  }
+
+  /* Al bajar, el objeto se abre mientras sale. Lo mueve el navegador, sin JS */
+  @supports (animation-timeline: scroll()) {
+    .hero-piece {
+      animation: hero-apart linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90svh;
+    }
+  }
+}
+
+@keyframes hero-float {
+  from {
+    transform: translate3d(0, -1.1%, 0);
+  }
+  to {
+    transform: translate3d(0, 1.6%, 0);
+  }
+}
+
+@keyframes hero-apart {
+  to {
+    translate: var(--x) var(--y);
+  }
+}
+
+/* MÉTODO de la portada: la línea se dibuja al llegar y enciende los pasos */
+.track-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 2.2s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+[data-revealed] .track-line,
+html:not(.reveal-ready) .track-line {
+  transform: none;
 }
 
 /* ==========================================================
    ACCESIBILIDAD — movimiento reducido
    ========================================================== */
 
-/* Transiciones entre páginas (View Transitions con <ViewTransition> de React):
-   la maqueta de un proyecto viaja de la lista a su caso; el resto, fundido. */
-::view-transition-group(.morph) {
-  animation-duration: 0.7s;
-  animation-timing-function: var(--ease-out-expo);
-}
-
-::view-transition-image-pair(.morph) {
-  animation-name: via-blur;
-}
-
-@keyframes via-blur {
-  30% {
-    filter: blur(2px);
-  }
-}
-
+/* Transiciones entre páginas: fundido */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.3s;
@@ -1270,8 +1475,7 @@ html.intro-hold {
 
 .intro-hold section[aria-labelledby="hero-title"] .rise-in,
 .intro-hold section[aria-labelledby="hero-title"] .line > span,
-.intro-hold .hero-photo img,
-.intro-hold .hero-photo .dither-veil,
+.intro-hold .hero-still,
 .intro-hold body > header {
   animation-play-state: paused;
 }
@@ -1297,8 +1501,7 @@ html.intro-hold {
     transform: none;
   }
 
-  .hero-photo img,
-  .hero-photo .dither-veil,
+  .hero-still,
   .marquee,
   .words-load .w > span {
     animation: none !important;
@@ -1306,6 +1509,11 @@ html.intro-hold {
 
   .manifesto-word {
     opacity: 1;
+  }
+
+  .track-line,
+  .reveal-ready [data-reveal="image"]:not([data-revealed]) .image-inner {
+    transform: none;
   }
 
   .reveal-ready [data-reveal="words"]:not([data-revealed]) .w > span {
@@ -1316,11 +1524,10 @@ html.intro-hold {
     transform: none;
   }
 
-  /* Consola de servicios y método: sin avance automático ni latidos */
+  /* Consola de servicios: sin avance automático ni latidos */
   .svc-fill,
   .svc-pulse,
-  .svc-tick,
-  [data-current] > .method-node::after {
+  .svc-tick {
     animation: none !important;
   }
 

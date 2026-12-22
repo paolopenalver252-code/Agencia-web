@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function PrivacidadPage() {
   return (
     <>
-      <PageIntro eyebrow="Legal" title="Política de privacidad" />
+      <PageIntro title="Política de privacidad" />
       <LegalProse updated="9 de diciembre de 2026">
         <p>
           Esta política explica qué datos personales recogemos a través de potenaris.com, para qué los

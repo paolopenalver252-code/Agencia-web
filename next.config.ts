@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { PORTAL_ACCESS, SHOW_PROJECTS } from "./lib/site";
 
 // CSP en modo informe: todo es del propio dominio (next/font autoaloja las
 // fuentes; no hay iframes de terceros) salvo PostHog, la analítica con
@@ -60,6 +61,12 @@ const nextConfig: NextConfig = {
     return [
       // "Nosotros" pasó a llamarse "Estudio".
       { source: "/nosotros", destination: "/estudio", permanent: true },
+      // Casos conceptuales retirados (2026-12-22): los trabajos están en /proyectos.
+      { source: "/proyectos/:slug(fisioterapia|estetica|osteopatia|asesoria)", destination: "/proyectos", permanent: true },
+      // Proyectos, retirada por ahora: redirección temporal, para que los buscadores no la den por perdida
+      ...(SHOW_PROJECTS ? [] : [{ source: "/proyectos", destination: "/", permanent: false }]),
+      // Con el portal abierto, el estado temporal de /acceso deja paso al acceso real
+      ...(PORTAL_ACCESS ? [{ source: "/acceso", destination: PORTAL_ACCESS, permanent: false }] : []),
     ];
   },
   async headers() {

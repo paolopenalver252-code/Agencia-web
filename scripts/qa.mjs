@@ -1,6 +1,7 @@
 /**
  * QA automatizado de potenaris.com.
- * Uso: node scripts/qa.mjs [baseUrl]   (por defecto http://localhost:3000)
+ * Uso: node scripts/qa.mjs [baseUrl] [rutas]
+ *   baseUrl: por defecto http://localhost:3000 · rutas: separadas por comas, para repasar solo algunas
  *
  * Comprueba, en cada ruta y en seis anchos de pantalla:
  *  - que no haya desbordamiento horizontal
@@ -12,7 +13,8 @@
 import { chromium } from "playwright";
 
 const BASE = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/servicios", "/proyectos", "/proyectos/fisioterapia", "/metodo", "/estudio", "/contacto", "/privacidad", "/terminos", "/no-existe"];
+const ALL_ROUTES = ["/", "/servicios", "/software", "/software/crm", "/acceso", "/metodo", "/estudio", "/contacto", "/privacidad", "/terminos", "/no-existe"];
+const ROUTES = process.argv[3] ? process.argv[3].split(",") : ALL_ROUTES;
 const WIDTHS = [320, 375, 390, 768, 1024, 1440];
 const PRICE_RE = /(\d[\d.,\s]*\s?(€|eur\b|euros?\b))|(€\s?\d)|(\/\s?mes\b)|(precio desde)|(\bdesde\s+\d+)/i;
 
@@ -21,7 +23,11 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: "
 const problems = [];
 const links = new Set();
 
-for (const route of ROUTES) {
+/** Rutas que se comprueban a la vez: más saturan un equipo normal. */
+const PARALLEL = 4;
+const queue = [...ROUTES];
+
+async function checkRoute(route) {
   for (const width of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 } });
     const page = await ctx.newPage();
@@ -77,6 +83,13 @@ for (const route of ROUTES) {
     await ctx.close();
   }
 }
+
+await Promise.all(
+  Array.from({ length: PARALLEL }, async () => {
+    while (queue.length) await checkRoute(queue.shift());
+  })
+);
+problems.sort();
 
 for (const href of links) {
   const res = await fetch(BASE + href, { redirect: "manual" });

@@ -28,6 +28,10 @@ import { INTRO_REVEAL } from "@/lib/intro";
  * posición de cada rodillo del contador): por eso #intro no avisa de la
  * diferencia de `style` al hidratar.
  *
+ * También decide la versión del hero: `hero-3d` (objeto 3D y recorrido de scroll) o,
+ * sin ella, imagen fija: movimiento reducido, ahorro de datos, equipos con menos de
+ * 4 GB o 4 núcleos y `?3d=off` (para probarla). En teléfono nunca: va por piezas.
+ *
  * El mismo script marca `mh-js` y `js` en todas las páginas: MaskedHeading y la
  * consola de servicios lo usan antes de pintar. Va en el <head> y no en el
  * cuerpo: un script a mitad del hero provocaba un pintado parcial (y un salto
@@ -46,6 +50,8 @@ const END_MS = 2850;
 export const INTRO_SCRIPT = `(function(){try{
 var d=document.documentElement,c=d.classList;
 c.add("mh-js","js");
+var k=navigator,q=k.connection||{};
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!q.saveData&&(k.deviceMemory||8)>=4&&(k.hardwareConcurrency||8)>=4&&matchMedia("(min-width: 48rem)").matches&&location.search.indexOf("3d=off")<0)c.add("hero-3d");
 if(location.pathname!=="/")return;
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];

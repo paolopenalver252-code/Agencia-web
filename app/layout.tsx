@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Google_Sans, Inter } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { RevealObserver } from "@/components/ui/reveal-observer";
@@ -9,8 +9,7 @@ import { OG_BASE } from "@/lib/seo";
 import { CONTACT, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Texto e interfaz: Inter variable (todos los pesos en un archivo).
-// Con el eje óptico (opsz): los titulares usan el corte «display», más cerrado.
+// Inter variable con el eje óptico (opsz): los titulares usan el corte «display», más cerrado.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -18,7 +17,7 @@ const inter = Inter({
   display: "swap",
 });
 
-// Titulares: Anton (un solo peso, sin cursiva).
+// Anton: Enfoque y Servicios (secciones originales) y las cifras del método.
 const anton = Anton({
   variable: "--font-anton",
   subsets: ["latin"],
@@ -26,9 +25,18 @@ const anton = Anton({
   display: "swap",
 });
 
-const title = "Potenaris · Diseño y desarrollo web para empresas";
+// Google Sans: solo el titular del hero, por la captura definitiva del propietario.
+const googleSans = Google_Sans({
+  variable: "--font-google-sans",
+  subsets: ["latin"],
+  weight: "600",
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const title = "Potenaris · Diseño y desarrollo web y software para empresas";
 const description =
-  "Webs profesionales para empresas que transmiten confianza, explican tu valor y facilitan que tus clientes den el siguiente paso. Propuesta por escrito.";
+  "Webs a medida para empresas y software propio, empezando por un CRM para empresas en desarrollo. Diseño, programación y propuesta por escrito.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -54,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f8fa",
+  themeColor: "#f6f7fc",
   colorScheme: "light",
 };
 
@@ -74,7 +82,7 @@ const jsonLd = {
       description,
       areaServed: { "@type": "Country", name: "España" },
       knowsLanguage: "es",
-      knowsAbout: ["Diseño web", "Desarrollo web", "Rediseño web", "Presencia en Google", "Reservas y formularios online"],
+      knowsAbout: ["Diseño web", "Desarrollo web", "Rediseño web", "Presencia en Google", "Reservas y formularios online", "Desarrollo de software", "CRM para empresas"],
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer service",
@@ -104,7 +112,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-scroll-behavior="smooth"
       // RevealObserver y el script de la intro añaden clases a <html>.
       suppressHydrationWarning
-      className={`${inter.variable} ${anton.variable}`}
+      className={`${inter.variable} ${anton.variable} ${googleSans.variable}`}
     >
       <head>
         {/* Decide la intro antes de pintar: sin parpadeo del hero */}

@@ -6,7 +6,7 @@ import { SITE_NAME } from "@/lib/site";
  * superficial: si una página los define, sustituyen por completo a los del
  * layout (incluida la imagen). Este helper los rellena siempre enteros.
  */
-const OG_ALT = "Potenaris — Tu empresa, a la altura de lo que ofrece. Diseño y desarrollo web para empresas.";
+const OG_ALT = "Potenaris — Tu empresa, a la altura de lo que ofrece. Diseño y desarrollo web y software.";
 
 export const OG_BASE = {
   siteName: SITE_NAME,

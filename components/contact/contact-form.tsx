@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sendContact } from "@/app/contacto/actions";
 import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/field";
@@ -13,7 +13,8 @@ import {
   type ContactField,
   type ContactState,
 } from "@/lib/contact-schema";
-import { mailtoHref, whatsappHref } from "@/lib/site";
+import { mailtoHref, whatsappHref, SHOW_PROJECTS } from "@/lib/site";
+import { PRODUCTS } from "@/lib/content/software";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +29,20 @@ export function ContactForm() {
 
   const errors = state.status === "invalid" ? state.errors : {};
   const values = state.status === "invalid" || state.status === "fallback" ? state.values : EMPTY_VALUES;
+  // En teléfono, lo opcional espera plegado: el formulario empieza con lo justo
+  const [more, setMore] = useState(false);
+  const extra = more || errors.phone || errors.sector || values.phone || values.sector || values.website ? undefined : "form-extra";
   const errorCount = Object.keys(errors).length;
 
   // Tiempo de cumplimentación para el filtro antispam, con el reloj monótono
   // del navegador: no depende de la hora del sistema ni de la del servidor.
   useEffect(() => {
     mountedAt.current = performance.now();
+    // Desde la página de un producto (?interes=<slug>), su casilla ya va marcada
+    const slug = new URLSearchParams(window.location.search).get("interes");
+    const interest = PRODUCTS.find((p) => p.slug === slug)?.interest;
+    const box = formRef.current?.querySelector<HTMLInputElement>(`input[name="interests"][value="${interest}"]`);
+    if (interest && box) box.checked = true;
   }, []);
   // El clic del botón llega antes del envío (también con Intro: envío implícito).
   const stampElapsed = () => {
@@ -59,14 +68,9 @@ export function ContactForm() {
 
   if (state.status === "success") {
     return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="card scroll-mt-28 p-7 outline-none md:p-10">
-        <p className="tag bg-success-tint text-success">
-          <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none">
-            <path d="m3.5 8.3 2.8 2.7L12.5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Solicitud enviada
-        </p>
-        <h2 className="t-h2 mt-6 max-w-[26ch]">
+      <div ref={resultRef} tabIndex={-1} role="status" className="scroll-mt-28 border-t-[0.625rem] border-brand pt-8 outline-none">
+        <p className="font-medium text-success">Solicitud enviada</p>
+        <h2 className="d-2 mt-4 max-w-[18ch]">
           {state.name ? `Gracias, ${state.name}.` : "Gracias."} Ya tenemos tu mensaje.
         </h2>
         <p className="t-lead mt-5 max-w-[46ch] text-muted">
@@ -74,8 +78,8 @@ export function ContactForm() {
           preparar la propuesta. Si lo prefieres, también puedes escribirnos por WhatsApp.
         </p>
         <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-          <Button href="/proyectos" arrow>
-            Ver proyectos mientras tanto
+          <Button href={SHOW_PROJECTS ? "/proyectos" : "/servicios"} arrow>
+            {SHOW_PROJECTS ? "Ver proyectos" : "Ver servicios"} mientras tanto
           </Button>
           <Button href={whatsappHref()} external variant="secondary" arrow="external">
             WhatsApp
@@ -87,9 +91,9 @@ export function ContactForm() {
 
   if (state.status === "fallback") {
     return (
-      <div ref={resultRef} tabIndex={-1} role="alert" data-placement="formulario_alternativa" className="card scroll-mt-28 p-7 outline-none md:p-10">
-        <p className="tag bg-brand-tint text-brand">Un paso más</p>
-        <h2 className="t-h2 mt-6 max-w-[30ch]">No hemos podido enviar el formulario automáticamente.</h2>
+      <div ref={resultRef} tabIndex={-1} role="alert" data-placement="formulario_alternativa" className="scroll-mt-28 border-t-[0.625rem] border-brand pt-8 outline-none">
+        <p className="font-medium text-brand">Un paso más</p>
+        <h2 className="d-3 mt-4 max-w-[26ch]">No hemos podido enviar el formulario automáticamente.</h2>
         <p className="t-lead mt-5 max-w-[46ch] text-muted">
           Tu mensaje está listo. Elige cómo enviárnoslo y se abrirá con todo lo que has escrito:
         </p>
@@ -103,14 +107,14 @@ export function ContactForm() {
         </div>
         <details className="mt-8 border-t border-line pt-5">
           <summary className="cursor-pointer text-[0.9375rem] font-medium">Ver el mensaje</summary>
-          <pre className="t-xs mt-4 whitespace-pre-wrap rounded-xl bg-canvas p-5 font-sans text-ink-soft">{state.summary}</pre>
+          <pre className="t-xs mt-4 whitespace-pre-wrap bg-mist p-5 font-sans text-ink-soft">{state.summary}</pre>
         </details>
       </div>
     );
   }
 
   return (
-    <form ref={formRef} action={formAction} noValidate aria-describedby="form-nota" className="card flex flex-col gap-6 p-6 md:p-10">
+    <form ref={formRef} action={formAction} noValidate aria-describedby="form-nota" className="relative flex flex-col gap-7">
       {errorCount > 0 ? (
         <div role="alert" className="rounded-xl border border-danger/20 bg-danger-tint px-5 py-4 text-danger">
           {errorCount === 1 ? "Hay un campo por revisar." : `Hay ${errorCount} campos por revisar.`}
@@ -163,7 +167,7 @@ export function ContactForm() {
             aria-describedby={describedBy("business", errors.business)}
           />
         </Field>
-        <Field id="phone" label="Teléfono" optional error={errors.phone}>
+        <Field id="phone" label="Teléfono" optional error={errors.phone} className={extra}>
           <Input
             id="phone"
             name="phone"
@@ -177,7 +181,16 @@ export function ContactForm() {
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      {extra ? (
+        <button type="button" onClick={() => setMore(true)} className="form-more -my-2 flex min-h-12 items-center gap-2.5 self-start text-left font-medium text-brand md:hidden">
+          <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0" fill="none">
+            <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+          Añadir teléfono, sector o web actual
+        </button>
+      ) : null}
+
+      <div className={cn("grid grid-cols-1 gap-6 sm:grid-cols-2", extra)}>
         <Field id="sector" label="Sector" optional error={errors.sector}>
           <Select
             id="sector"
@@ -222,8 +235,7 @@ export function ContactForm() {
                 defaultChecked={values.interests.includes(interest)}
                 className="peer absolute inset-0 cursor-pointer opacity-0"
               />
-              <span className="flex items-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-[0.9375rem] transition-colors duration-200 group-hover:border-brand/50 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2">
-                <span aria-hidden className="size-1.5 rounded-full bg-current opacity-50" />
+              <span className="flex min-h-11 items-center rounded-full border border-line-strong px-4 py-2 text-[1rem] transition-colors duration-200 group-hover:border-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2">
                 {interest}
               </span>
             </label>
@@ -276,9 +288,7 @@ export function ContactForm() {
           onClick={stampElapsed}
           disabled={pending}
           aria-busy={pending}
-          className={cn(
-            "group inline-flex h-[3.25rem] w-full items-center justify-center gap-3 rounded-full bg-brand px-7 font-medium text-white transition-colors duration-300 hover:bg-brand-hover disabled:cursor-progress disabled:opacity-70 sm:w-auto"
-          )}
+          className="group inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-brand px-8 text-[1.0625rem] font-medium text-white transition-colors duration-300 hover:bg-brand-hover disabled:cursor-progress disabled:opacity-70 sm:w-auto"
         >
           {pending ? (
             <>

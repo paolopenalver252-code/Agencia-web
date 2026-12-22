@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useReducedMotion, useScrollFrame } from "@/lib/motion";
+import { measurePath } from "@/lib/path-length";
 
 type Corner = { x: number; y: number; r?: number };
 type Box = { left: number; right: number; top: number; bottom: number; width: number; height: number };
@@ -167,6 +168,8 @@ export function ScrollLine({ children }: { children: React.ReactNode }) {
 
     const build = () => {
       raf = 0;
+      // En teléfono no se dibuja: cruzaba el texto (globals.css, bloque «MÓVIL»)
+      if (window.innerWidth < 768) return;
       const origin = box.getBoundingClientRect();
       const W = origin.width;
       const H = origin.height;
@@ -203,22 +206,27 @@ export function ScrollLine({ children }: { children: React.ReactNode }) {
 
       const sw = clamp(W * 0.03, 16, 44);
       const desktop = W >= 1024 && m.left - f.left > 150;
+      const d = route(W, sw, { m, f, head, h, gapX, below }, desktop);
+      // Mismo trazado (la caja avisa también por cambios que no lo mueven): no se rehace
+      const same = table.current && el.getAttribute("d") === d;
       root.setAttribute("viewBox", `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
       grad.current?.setAttribute("y2", H.toFixed(1));
-      el.setAttribute("d", route(W, sw, { m, f, head, h, gapX, below }, desktop));
+      if (same) return draw(origin.top, window.innerHeight);
+      el.setAttribute("d", d);
       el.setAttribute("stroke-width", sw.toFixed(1));
 
       // Tabla scroll → longitud dibujada
-      const total = el.getTotalLength();
+      const line = measurePath(d);
+      const total = line.total;
       const n = Math.max(2, Math.ceil(total / 14));
       const tau = new Float32Array(n);
       const len = new Float32Array(n);
-      let prev = el.getPointAtLength(0);
+      let prev = line.at(0);
       const y0 = prev.y;
       let acc = 0;
       for (let i = 1; i < n; i++) {
         const l = (total * i) / (n - 1);
-        const p = el.getPointAtLength(l);
+        const p = line.at(l);
         const down = Math.max(0, p.y - prev.y);
         acc += down + SIDEWAYS * (Math.hypot(p.x - prev.x, p.y - prev.y) - down);
         tau[i] = acc;

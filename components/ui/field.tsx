@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  */
 
 const control =
-  "w-full rounded-xl border border-line-strong bg-canvas px-4 py-3.5 text-base text-ink placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-200 hover:border-ink/25 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-line-strong bg-white px-4 py-3.5 text-[1.0625rem] text-ink placeholder:text-muted/80 transition-colors duration-200 hover:border-ink/50 focus:border-ink focus:outline-2 focus:outline-offset-0 focus:outline-ink aria-[invalid=true]:border-danger";
 
 export function Field({
   id,
@@ -54,7 +54,7 @@ export function describedBy(id: string, error?: string, hint?: string) {
 }
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-[3.25rem]", className)} {...props} />;
+  return <input className={cn(control, "h-14", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -64,7 +64,7 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
 export function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
-      <select className={cn(control, "h-[3.25rem] appearance-none pr-11", className)} {...props}>
+      <select className={cn(control, "h-14 appearance-none pr-11", className)} {...props}>
         {children}
       </select>
       <svg

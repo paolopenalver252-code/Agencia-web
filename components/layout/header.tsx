@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Arrow } from "@/components/ui/arrow";
-import { CONTACT, NAV_LINKS, PRIMARY_CTA, whatsappHref } from "@/lib/site";
+import { CLIENT_ACCESS, NAV_LINKS, PRIMARY_CTA, whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
@@ -17,6 +17,9 @@ export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  // En el hero solo está «Iniciar sesión»; la acción principal aparece al dejarlo
+  const [past, setPast] = useState(false);
+  const quiet = pathname === "/" && !past;
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -28,12 +31,13 @@ export function Header() {
     setOpen(false);
   }
 
-  // Compacta al dejar el inicio; se retira al bajar y vuelve en cuanto se sube.
+  // Una línea al dejar el inicio; se retira al bajar y vuelve en cuanto se sube.
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
+      setPast(y > window.innerHeight * 0.8);
       if (Math.abs(y - last) > 6) {
         setHidden(y > last && y > 320);
         last = y;
@@ -85,64 +89,46 @@ export function Header() {
     };
   }, [open, close]);
 
-  const raised = scrolled || open;
-
   return (
     <header
       // Con el foco dentro (teclado), la cabecera no se oculta.
       className={cn(
-        "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[var(--ease-out-expo)] focus-within:transform-none md:px-5 md:pt-4",
+        "fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-[var(--ease-out-expo)] focus-within:transform-none",
         hidden && !open && "header-hide"
       )}
     >
       <a
         href="#contenido"
-        className="absolute left-4 top-3 z-[60] -translate-y-24 rounded-full bg-brand px-5 py-3 text-sm font-medium text-white transition-transform focus:translate-y-0"
+        className="absolute left-4 top-3 z-[60] -translate-y-24 rounded-xl bg-brand px-5 py-3 font-medium text-white transition-transform focus:translate-y-0"
       >
         Saltar al contenido
       </a>
 
-      {/* Barra flotante: se compacta y gana sombra al desplazarse */}
-      <div
-        className={cn(
-          "relative z-50 mx-auto max-w-[78rem] rounded-full border bg-white/90 backdrop-blur-xl transition-[box-shadow,border-color] duration-500 ease-[var(--ease-out-expo)]",
-          raised
-            ? "border-line-strong shadow-[0_1px_2px_rgb(17_24_39/0.05),0_16px_40px_-24px_rgb(17_24_39/0.35)]"
-            : "border-line shadow-[0_1px_2px_rgb(17_24_39/0.03)]"
-        )}
-      >
-        <div
-          className={cn(
-            "flex items-center justify-between gap-6 pl-5 pr-2 transition-[height] duration-500 ease-[var(--ease-out-expo)] md:pl-6",
-            raised ? "h-14" : "h-16"
-          )}
-        >
-          <Logo onClick={() => setOpen(false)} />
+      <div className={cn("relative z-50 border-b transition-[background-color,border-color] duration-300", open ? "border-transparent bg-white" : scrolled && !quiet ? "border-line bg-canvas" : scrolled ? "border-transparent max-md:border-line max-md:bg-canvas" : "border-transparent")}>
+        <div className="wide relative flex h-[4.5rem] items-center justify-between gap-6">
+          <Logo compact onClick={() => setOpen(false)} />
 
-          <nav aria-label="Principal" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {NAV_LINKS.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors duration-200",
-                        active ? "bg-brand-tint text-brand" : "text-ink-soft hover:bg-canvas hover:text-ink"
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
+          <nav aria-label="Principal" className="absolute left-[42%] top-1/2 hidden xl:left-1/2 -translate-x-1/2 -translate-y-1/2 lg:block">
+            <ul className="flex items-center gap-5 xl:gap-8">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                    className="link-underline inline-block py-1 font-medium aria-[current=page]:bg-[length:100%_1px]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
 
           <div className="flex items-center gap-2">
-            <Button href={PRIMARY_CTA.href} size="md" className={cn("hidden sm:inline-flex", raised ? "h-10" : "h-11")}>
+            <Button href={CLIENT_ACCESS.href} variant="secondary" className="hidden bg-transparent px-4 md:inline-flex xl:px-5">
+              {CLIENT_ACCESS.label}
+            </Button>
+            <Button href={PRIMARY_CTA.href} className={cn("hidden px-4 xl:px-5", !quiet && "sm:inline-flex")}>
               {PRIMARY_CTA.label}
             </Button>
 
@@ -152,22 +138,13 @@ export function Header() {
               aria-expanded={open}
               aria-controls="menu-movil"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium text-ink transition-colors hover:bg-canvas lg:hidden"
+              className="-mr-3 flex h-12 min-w-12 items-center justify-center gap-3 px-3 font-medium lg:hidden"
             >
-              <span>{open ? "Cerrar" : "Menú"}</span>
-              <span aria-hidden className="relative block h-3 w-[18px]">
-                <span
-                  className={cn(
-                    "absolute left-0 top-0.5 h-[1.5px] w-[18px] rounded bg-current transition-transform duration-300",
-                    open && "translate-y-[4.5px] rotate-45"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute bottom-0.5 left-0 h-[1.5px] w-[18px] rounded bg-current transition-transform duration-300",
-                    open && "-translate-y-[4.5px] -rotate-45"
-                  )}
-                />
+              <span className="max-md:sr-only">{open ? "Cerrar" : "Menú"}</span>
+              {/* Dos trazos a 30°, como las piezas; al abrir, se cruzan */}
+              <span aria-hidden className="relative block h-4 w-5">
+                <span className={cn("absolute left-0 top-1 h-[2px] w-5 bg-current transition-transform duration-300", open ? "translate-y-[5px] rotate-45" : "-skew-y-[20deg]")} />
+                <span className={cn("absolute bottom-0.5 left-0 h-[2px] w-5 bg-current transition-transform duration-300", open ? "-translate-y-[3px] -rotate-45" : "-skew-y-[20deg]")} />
               </span>
             </button>
           </div>
@@ -181,34 +158,21 @@ export function Header() {
         aria-modal="true"
         aria-label="Menú"
         hidden={!open}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface pt-24 lg:hidden"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-white pt-[4.5rem] lg:hidden"
       >
-        {/* Pantalla completa: enlaces grandes que suben escalonados (las
-            animaciones CSS se reinician cada vez que el panel se muestra) */}
-        <nav aria-label="Menú móvil" className="shell flex-1 pt-6">
-          <ul className="border-t border-line">
-            {[{ label: "Inicio", href: "/" }, ...NAV_LINKS, { label: "Contacto", href: "/contacto" }].map((link, i) => {
-              const active = link.href === "/" ? pathname === "/" : isActive(pathname, link.href);
+        {/* Los enlaces suben escalonados (las animaciones CSS se reinician cada
+            vez que el panel se muestra) */}
+        <nav aria-label="Menú móvil" className="wide flex-1 pt-6">
+          <ul>
+            {[...NAV_LINKS, { label: "Contacto", href: "/contacto" }].map((link, i) => {
+              const active = isActive(pathname, link.href);
               return (
                 <li key={link.href} className="border-b border-line">
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className="group flex items-end justify-between gap-4 py-3.5"
-                  >
-                    <span className="line" style={{ "--line-delay": `${60 + i * 55}ms` } as React.CSSProperties}>
-                      <span
-                        className={cn(
-                          "t-display text-[clamp(2.25rem,9.5vw,3.25rem)] leading-[1.15] transition-colors",
-                          active ? "t-accent" : "group-hover:text-brand"
-                        )}
-                      >
-                        {link.label}
-                      </span>
+                  <Link href={link.href} aria-current={active ? "page" : undefined} className="flex min-h-[4.25rem] items-center justify-between gap-4 active:text-brand">
+                    <span className="line" style={{ "--line-delay": `${20 + i * 35}ms` } as React.CSSProperties}>
+                      <span className="d-3">{link.label}</span>
                     </span>
-                    <span className="t-small fade-in pb-2 tabular-nums text-muted" style={{ "--fade-delay": `${200 + i * 55}ms` } as React.CSSProperties}>
-                      0{i + 1}
-                    </span>
+                    {active ? <span aria-hidden className="size-2 rounded-full bg-brand" /> : <Arrow className="text-muted" />}
                   </Link>
                 </li>
               );
@@ -216,21 +180,20 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="shell fade-in flex flex-col gap-6 pb-10 pt-10" style={{ "--fade-delay": "380ms" } as React.CSSProperties}>
+        {/* Una sola acción; el acceso y WhatsApp, como enlaces */}
+        <div className="wide fade-in pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-8" style={{ "--fade-delay": "200ms" } as React.CSSProperties}>
           <Button href={PRIMARY_CTA.href} size="lg" arrow className="w-full">
             {PRIMARY_CTA.label}
           </Button>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-1 text-ink-soft xs:grid-cols-2">
-            <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2">
-              <span>WhatsApp</span>
-              <Arrow direction="up-right" className="size-3.5 text-brand" />
-            </a>
-            <a href={`mailto:${CONTACT.email}`} className="flex min-h-11 items-center gap-2">
-              <span>{CONTACT.email}</span>
-              <Arrow direction="up-right" className="size-3.5 text-brand" />
+          <div className="mt-3 flex items-center justify-between">
+            <Link href={CLIENT_ACCESS.href} className="flex min-h-12 items-center font-medium">
+              {CLIENT_ACCESS.label}
+            </Link>
+            <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 font-medium">
+              WhatsApp
+              <Arrow direction="up-right" className="size-3.5" />
             </a>
           </div>
-          <p className="t-small text-muted">Trabajamos en remoto con empresas de toda España.</p>
         </div>
       </div>
     </header>

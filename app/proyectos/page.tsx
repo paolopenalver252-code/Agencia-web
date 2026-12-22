@@ -1,76 +1,113 @@
-import Link from "next/link";
-import { PageIntro } from "@/components/sections/page-intro";
+import type { StaticImageData } from "next/image";
+import { PageIntro, PageIndex } from "@/components/sections/page-intro";
 import { FinalCta } from "@/components/sections/final-cta";
-import { ProjectShot } from "@/components/projects/project-shot";
-import { ProjectKind } from "@/components/projects/project-kind";
+import { RevealImage } from "@/components/ui/reveal-image";
 import { Arrow } from "@/components/ui/arrow";
-import { CONCEPT_NOTE, PROJECTS } from "@/lib/content/projects";
+import { Words } from "@/components/ui/words";
+import { ProjectView } from "@/components/analytics/project-view";
+import { DEMOS, DEMOS_NOTE } from "@/lib/content/demos";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import sensautoA from "@/public/images/escenarios/sensauto-motor.webp";
+import sensautoB from "@/public/images/proyectos/sensauto-motor-detalle.webp";
+import sensautoC from "@/public/images/proyectos/sensauto-motor-movil.webp";
+import atomA from "@/public/images/escenarios/atom-sport.webp";
+import atomB from "@/public/images/proyectos/atom-sport-detalle.webp";
+import atomC from "@/public/images/proyectos/atom-sport-movil.webp";
+import pisosA from "@/public/images/escenarios/pisos-y-casas.webp";
+import pisosB from "@/public/images/proyectos/pisos-y-casas-detalle.webp";
+import pisosC from "@/public/images/proyectos/pisos-y-casas-movil.webp";
+import amarA from "@/public/images/escenarios/amar-estudio-pilates.webp";
+import amarB from "@/public/images/proyectos/amar-estudio-pilates-detalle.webp";
+import amarC from "@/public/images/proyectos/amar-estudio-pilates-movil.webp";
 
 export const metadata = pageMetadata({
-  title: "Proyectos: cómo resolvemos la web de una empresa",
+  title: "Proyectos: webs que hemos diseñado y desarrollado",
   description:
-    "Casos conceptuales con marcas ficticias en fisioterapia, estética, osteopatía y asesoría: contexto, necesidad, objetivo, solución y alcance de cada web.",
+    "Trabajos de Potenaris: demos y propuestas de rediseño para un concesionario, un gimnasio, una inmobiliaria y un estudio de pilates, con su objetivo y su alcance.",
   path: "/proyectos",
 });
 
-/**
- * Índice de proyectos: rejilla de dos columnas desplazada (la segunda baja
- * media altura), cada caso enlaza a su página. La maqueta comparte nombre de
- * transición con la del caso: al abrirlo, viaja a su sitio.
- */
+const IMAGES: Record<string, [StaticImageData, StaticImageData, StaticImageData]> = {
+  "sensauto-motor": [sensautoA, sensautoB, sensautoC],
+  "atom-sport": [atomA, atomB, atomC],
+  "pisos-y-casas": [pisosA, pisosB, pisosC],
+  "amar-estudio-pilates": [amarA, amarB, amarC],
+};
+
+/** Proyectos: cada uno, con su portada a todo lo ancho, el encargo y dos pantallas más. */
 export default function ProyectosPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Proyectos"
-        title="Cómo resolvemos la web de una empresa."
-        lead="Cada caso parte de un tipo de empresa y de un problema frecuente en su sector. Mostramos el razonamiento y las decisiones de diseño, no resultados de clientes."
-        aside={
-          <p className="t-small flex items-start gap-3 border-l-2 border-brand pl-5 text-ink-soft">{CONCEPT_NOTE}</p>
-        }
+        title="Webs que hemos diseñado y programado."
+        lead={DEMOS_NOTE}
+        aside={<PageIndex label="Proyectos de esta página" items={DEMOS.map((d) => ({ href: `#${d.slug}`, label: d.name }))} />}
       />
 
-      <section aria-label="Casos" className="section-y">
-        <ul className="shell grid grid-cols-1 gap-x-8 gap-y-20 md:grid-cols-2 md:gap-y-28 md:pb-40">
-          {PROJECTS.map((p, i) => (
-            <li key={p.slug} id={p.slug} className={cn("scroll-mt-28", i % 2 === 1 && "md:translate-y-40")}>
-              <Link href={`/proyectos/${p.slug}`} className="group block">
-                <div
-                  data-reveal="stage"
-                  className="overflow-hidden rounded-[var(--radius-stage)] bg-mist px-5 pb-7 pt-9 sm:px-9 sm:pb-10 sm:pt-12"
-                >
-                  <div className="stage-zoom">
-                    <ProjectShot project={p} sizes="(min-width: 768px) 45vw, 92vw" className="drop-shadow-device" />
-                  </div>
-                </div>
-                <div className="mt-7 flex items-start justify-between gap-6" data-reveal>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="t-small mr-1 font-semibold tabular-nums text-brand">0{i + 1}</span>
-                      <ProjectKind project={p} />
-                      <span className="tag bg-brand-tint text-brand">{p.sector}</span>
-                    </div>
-                    <h2 className="t-subtitle-lg mt-5">{p.brand}</h2>
-                    <p className="mt-3 max-w-[44ch] text-muted">{p.summary}</p>
-                  </div>
-                  <span
-                    aria-hidden
-                    className="mt-1 flex size-12 shrink-0 items-center justify-center rounded-full border border-line-strong text-brand transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-white"
-                  >
-                    <Arrow className="arrow-nudge" />
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {DEMOS.map((d, i) => {
+        const [scene, detail, phone] = IMAGES[d.slug];
+        const flip = i % 2 === 1;
+        return (
+          <article key={d.slug} id={d.slug} aria-labelledby={`${d.slug}-title`} className="shell scroll-mt-20 pt-16 md:pt-24">
+            <ProjectView project={d.slug} kind="demo" />
+            <RevealImage src={scene} alt={d.alt} sizes="(min-width: 1280px) 75rem, 92vw" className="aspect-[4/3] md:aspect-[16/9]" position="48% 60%" eager={i === 0} />
 
-      <div className="pt-28 md:pt-40">
-        <FinalCta title="¿Cómo sería la web de tu empresa?" />
-      </div>
+            <div className="mt-8 grid grid-cols-1 gap-8 md:mt-12 lg:grid-cols-12 lg:gap-10">
+              <div className="lg:col-span-6">
+                <h2 id={`${d.slug}-title`} className="d-2" data-reveal="words">
+                  <Words>{d.name}</Words>
+                </h2>
+                <p className="t-lead mt-4 text-muted">
+                  {d.sector}, {d.place}. {d.kind}.
+                </p>
+                <p className="mt-6">
+                  {d.url ? (
+                    <a href={d.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2.5 font-medium">
+                      <span className="link-line">
+                        Ver la web en vivo<span className="sr-only">: {d.name} (se abre en una pestaña nueva)</span>
+                      </span>
+                      <Arrow direction="up-right" />
+                    </a>
+                  ) : (
+                    <span className="text-muted">Aún no está publicada</span>
+                  )}
+                </p>
+              </div>
+              <div className="lg:col-span-5 lg:col-start-8" data-reveal>
+                <p className="t-lead">{d.objective}</p>
+                <p className="mt-5 text-muted">{d.summary}</p>
+                <ul className="mt-8 grid grid-cols-1 border-t border-line-strong sm:grid-cols-2 sm:gap-x-8">
+                  {d.deliverables.map((x) => (
+                    <li key={x} className="border-b border-line-strong py-3">
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-14 grid grid-cols-12 items-start gap-4 md:mt-20 md:gap-10">
+              <RevealImage
+                src={detail}
+                alt={d.altDetail}
+                sizes="(min-width: 1024px) 62vw, 62vw"
+                className={cn("col-span-8 aspect-[16/10]", flip && "order-2 md:col-start-5")}
+              />
+              <RevealImage
+                src={phone}
+                alt={`La web de ${d.name} en el móvil.`}
+                sizes="(min-width: 1024px) 24vw, 32vw"
+                className={cn("col-span-4 aspect-[39/76] md:col-span-3", flip ? "order-1 md:row-start-1 md:mt-24" : "md:col-start-10 md:mt-24")}
+                delay={120}
+              />
+            </div>
+          </article>
+        );
+      })}
+
+      <div className="pb-24 md:pb-36" />
+      <FinalCta title="¿Cómo sería la web de tu empresa?" />
     </>
   );
 }

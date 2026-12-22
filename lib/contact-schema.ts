@@ -1,6 +1,7 @@
 /** Definición compartida (cliente y servidor) del formulario de contacto. */
 
 export const SECTORS = [
+  "Inmobiliaria",
   "Salud y bienestar",
   "Estética",
   "Asesoría, consultoría o despacho profesional",
@@ -14,6 +15,7 @@ export const INTERESTS = [
   "Rediseño web",
   "Presencia en Google",
   "Reservas, formularios o automatizaciones",
+  "Potenaris CRM",
   "Todavía no lo tengo claro",
 ] as const;
 

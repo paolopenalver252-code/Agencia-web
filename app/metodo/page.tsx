@@ -1,12 +1,13 @@
 import { PageIntro } from "@/components/sections/page-intro";
-import { SectionHead } from "@/components/sections/section-head";
 import { FinalCta } from "@/components/sections/final-cta";
-import { ApprovalTag } from "@/components/home/method-timeline";
 import { Button } from "@/components/ui/button";
-import { AFTER_LAUNCH, REASONS, STEPS } from "@/lib/content/method";
+import { RevealImage } from "@/components/ui/reveal-image";
+import { Words } from "@/components/ui/words";
+import { AFTER_LAUNCH, STEPS } from "@/lib/content/method";
 import { pageMetadata } from "@/lib/seo";
 import { PRIMARY_CTA } from "@/lib/site";
-import { Words } from "@/components/ui/words";
+import { cn } from "@/lib/utils";
+import boceto from "@/public/images/compromisos/diseno.webp";
 
 export const metadata = pageMetadata({
   title: "Método: del análisis a la entrega",
@@ -24,107 +25,75 @@ const BRING = [
 ];
 
 export default function MetodoPage() {
-  const approvals = STEPS.filter((s) => s.approval).length;
   return (
     <>
       <PageIntro
-        eyebrow="Método"
-        title="Un proceso que puedes seguir paso a paso."
-        lead="Seis pasos con un objetivo concreto cada uno. En todo momento sabes qué estamos haciendo, qué vas a recibir y qué necesitamos de ti."
+        title="Seis pasos, y en tres decides tú."
+        lead="En todo momento sabes qué estamos haciendo, qué vas a recibir y qué necesitamos de ti. Los pasos marcados en azul no avanzan sin tu aprobación."
         actions={
           <Button href={PRIMARY_CTA.href} size="lg" arrow>
             {PRIMARY_CTA.label}
           </Button>
         }
-        aside={
-          <div className="card p-7">
-            <p className="t-display text-[3.25rem] leading-none text-brand">
-              {approvals}/{STEPS.length}
-            </p>
-            <p className="mt-3 text-ink-soft">
-              pasos necesitan tu visto bueno. Nada avanza sin tu aprobación, y la propuesta llega por escrito antes de
-              empezar.
-            </p>
-          </div>
-        }
       />
 
-      <section aria-label="Pasos del proyecto" className="section-y">
-        <div className="shell">
-          <ol className="flex flex-col gap-5">
-            {STEPS.map((s) => (
-              <li key={s.n} data-reveal className="card grid grid-cols-1 gap-6 p-7 md:p-10 lg:grid-cols-12 lg:gap-10">
-                <div className="lg:col-span-4">
-                  <span className="flex size-11 items-center justify-center rounded-full border border-brand-line text-[0.875rem] font-semibold tabular-nums text-brand">
-                    {s.n}
-                  </span>
-                  <h2 className="t-subtitle-lg mt-6" data-reveal="words">
-                    <Words>{s.name}</Words>
-                  </h2>
-                  {s.approval ? (
-                    <div className="mt-4">
-                      <ApprovalTag />
-                    </div>
-                  ) : null}
-                </div>
-                <div className="lg:col-span-8">
-                  <p className="t-lead text-ink-soft">{s.text}</p>
-                  <dl className="mt-8 grid grid-cols-1 gap-6 border-t border-line pt-6 sm:grid-cols-2">
-                    <div>
-                      <dt className="t-label text-muted">Recibes</dt>
-                      <dd className="mt-2 text-ink">{s.receive}</dd>
-                    </div>
-                    <div>
-                      <dt className="t-label text-muted">Necesitamos de ti</dt>
-                      <dd className="mt-2 text-ink">{s.you}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="t-small mt-8 max-w-[70ch] text-muted">
-            <span className="font-semibold text-ink">Después de la entrega.</span> {AFTER_LAUNCH}
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="aportar-title" className="section-y border-t border-line bg-surface">
-        <div className="shell grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-          <SectionHead
-            layout="stack"
-            eyebrow="Antes de empezar"
-            id="aportar-title"
-            title="Qué necesitas aportar."
-            lead="Poco, y en el momento adecuado. Si falta algo, como los textos, lo preparamos contigo."
-            className="lg:col-span-5"
-          />
-          <ul className="flex flex-col lg:col-span-6 lg:col-start-7">
-            {BRING.map((b) => (
-              <li key={b} data-reveal className="flex items-center gap-4 border-b border-line py-5 first:border-t">
-                <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
-                  <svg viewBox="0 0 16 16" className="size-3.5" fill="none">
-                    <path d="m3.5 8.3 2.8 2.7L12.5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+      <section aria-label="Pasos del proyecto" className="shell pb-14 pt-6 md:py-24">
+        <ol>
+          {STEPS.map((s, i) => (
+            <li
+              key={s.n}
+              data-reveal
+              className="grid grid-cols-1 gap-4 border-b border-line-strong py-8 md:gap-6 md:py-14 lg:grid-cols-12 lg:gap-10"
+            >
+              <div className="flex items-start gap-4 md:gap-6 lg:col-span-5 lg:gap-10">
+                <span aria-hidden className={cn("t-display w-10 text-[3.5rem] leading-none max-md:w-9 max-md:text-[2.75rem] lg:text-[4.5rem]", s.approval ? "text-brand" : "text-brand-line")}>
+                  {i + 1}
                 </span>
-                <span className="t-h4 font-medium">{b}</span>
-              </li>
-            ))}
-          </ul>
+                <div>
+                  <h2 className="d-2">{s.name}</h2>
+                  {s.approval ? <p className="mt-2 font-medium text-brand">Con tu aprobación</p> : null}
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <p className="t-lead max-w-[56ch] max-md:text-[1rem]">{s.text}</p>
+                <dl className="mt-8 grid grid-cols-1 gap-8 max-md:mt-4 sm:grid-cols-2">
+                  <div>
+                    <dt className="t-h4">Recibes</dt>
+                    <dd className="mt-2 max-w-[34ch] text-muted max-md:mt-0.5">{s.receive}</dd>
+                  </div>
+                  <div className="max-md:hidden">
+                    <dt className="t-h4">Necesitamos de ti</dt>
+                    <dd className="mt-2 max-w-[34ch] text-muted">{s.you}</dd>
+                  </div>
+                </dl>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="grid grid-cols-1 gap-4 pt-10 lg:grid-cols-12 lg:gap-10">
+          <h2 className="d-4 lg:col-span-5">Después de la entrega</h2>
+          <p className="max-w-[56ch] text-muted lg:col-span-7">{AFTER_LAUNCH}</p>
         </div>
       </section>
 
-      <section aria-labelledby="principios-title" className="section-y border-t border-line">
-        <div className="shell">
-          <SectionHead eyebrow="Principios" id="principios-title" title="Cómo trabajamos contigo." />
-          <ul className="mt-12 grid grid-cols-1 gap-x-10 md:grid-cols-2 lg:grid-cols-3">
-            {REASONS.map((r) => (
-              <li key={r.title} data-reveal className="border-t border-line py-8">
-                <h3 className="t-h4">{r.title}</h3>
-                <p className="mt-2 max-w-[38ch] text-muted">{r.text}</p>
-              </li>
-            ))}
-          </ul>
+      <section aria-labelledby="aportar-title" className="section-y bg-surface">
+        <div className="shell grid grid-cols-1 gap-8 md:gap-12 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <div className="lg:col-span-6">
+            <h2 id="aportar-title" className="d-2 max-w-[12ch]" data-reveal="words">
+              <Words>Qué necesitas aportar.</Words>
+            </h2>
+            <p className="t-lead mt-6 max-w-[36ch] text-ink-soft" data-reveal>
+              Poco, y en el momento adecuado. Si falta algo, como los textos, lo preparamos contigo.
+            </p>
+            <ul className="mt-10 border-t border-line-strong max-md:mt-7">
+              {BRING.map((b) => (
+                <li key={b} data-reveal className="t-lead border-b border-line-strong py-4 max-md:py-3 max-md:text-[1rem]">
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <RevealImage src={boceto} alt="Boceto a mano de las pantallas de una web en una libreta." sizes="(min-width: 1024px) 40vw, 92vw" className="aspect-[4/3] md:aspect-[4/5] lg:col-span-5 lg:col-start-8" position="60% 40%" />
         </div>
       </section>
 
