@@ -59,7 +59,9 @@ export function CookieConsent() {
         <Button variant="secondary" onClick={() => setConsent("denied")}>
           Rechazar
         </Button>
-        <Button onClick={() => setConsent("granted")}>Aceptar</Button>
+        <Button variant="secondary" onClick={() => setConsent("granted")}>
+          Aceptar
+        </Button>
       </div>
     </div>
   );
