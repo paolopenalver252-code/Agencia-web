@@ -36,7 +36,7 @@ const googleSans = Google_Sans({
 
 const title = "Potenaris · Diseño y desarrollo web y software para empresas";
 const description =
-  "Webs a medida para empresas y software propio, empezando por un CRM para empresas en desarrollo. Diseño, programación y propuesta por escrito.";
+  "Webs a medida para empresas y software propio, empezando por un CRM para empresas en acceso anticipado. Diseño, programación y propuesta por escrito.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

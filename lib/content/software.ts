@@ -7,15 +7,15 @@
  * Para añadir un producto: una entrada más en PRODUCTS. La portada, /software,
  * su página (/software/<slug>), el mapa del sitio y el pie salen de aquí.
  *
- * Regla comercial: nada se anuncia como disponible si no lo está. `progress`
- * refleja la hoja de ruta de Potenaris Brain (CRM-Hoja-de-ruta) en la fecha
- * `updated`; actualizar las dos cosas a la vez. Sin precios, sin fechas de
- * lanzamiento y sin prometer conexiones con terceros (no hay acuerdo).
+ * Regla comercial: primero, lo que ya hace; lo demás, en una línea y sin
+ * esconderlo. Nada se anuncia como disponible si no lo está: `works` solo lleva
+ * lo construido y probado en el repositorio del CRM en la fecha `updated`. Sin
+ * precios, sin fechas de lanzamiento y sin prometer conexiones con terceros.
  */
 export type Product = {
   slug: string;
   name: string;
-  status: "desarrollo" | "disponible";
+  status: "anticipado" | "disponible";
   claim: string;
   summary: string;
   audience: string;
@@ -23,11 +23,14 @@ export type Product = {
   /** Interés que se marca solo en el formulario de contacto (lib/contact-schema.ts). */
   interest: string;
   updated: string;
-  progress: { title: string; note: string; items: { name: string; text: string }[] }[];
+  /** Lo que ya funciona y se puede enseñar. */
+  works: { name: string; text: string }[];
+  /** Lo que falta, en una frase. */
+  next: string;
 };
 
 export const STATUS_LABEL: Record<Product["status"], string> = {
-  desarrollo: "En desarrollo",
+  anticipado: "Acceso anticipado",
   disponible: "Disponible",
 };
 
@@ -35,46 +38,25 @@ export const PRODUCTS: Product[] = [
   {
     slug: "crm",
     name: "Potenaris CRM",
-    status: "desarrollo",
+    status: "anticipado",
     claim: "Tus clientes, tu equipo y tu web, en el mismo sitio.",
     summary:
-      "Un CRM pensado para adaptarse a cada negocio: a lo que vende, a sus pasos y a su equipo. Lo estamos construyendo desde cero para que trabaje unido a tu web.",
+      "Un CRM pensado para adaptarse a cada negocio: a lo que vende, a sus pasos y a su equipo. Lo hacemos nosotros, desde cero, para que trabaje unido a tu web.",
     audience:
       "Empresas de cualquier sector, con una persona o con un equipo, que hoy reparten el trabajo entre hojas de cálculo, WhatsApp y una web que se actualiza aparte.",
     problem:
       "El mismo cliente está apuntado en tres sitios, nadie sabe quién habló con él la última vez y las solicitudes de la web se quedan en un correo. Queremos que cada dato esté una sola vez y que todo el equipo vea lo mismo.",
     interest: "Potenaris CRM",
     updated: "diciembre de 2026",
-    progress: [
-      {
-        title: "Construido",
-        note: "Funciona en nuestro entorno de desarrollo.",
-        items: [
-          { name: "Contactos", text: "Cada persona, en una sola ficha, con aviso de duplicados e historial." },
-          { name: "Equipo y permisos", text: "Altas por invitación. Cada persona ve y edita lo que le corresponde." },
-          { name: "Registro de actividad", text: "Quién cambió qué, y cuándo." },
-          { name: "Acceso seguro", text: "Doble verificación y los datos de cada empresa, separados." },
-        ],
-      },
-      {
-        title: "En construcción",
-        note: "Lo que estamos haciendo ahora.",
-        items: [
-          { name: "Catálogo", text: "Lo que ofrece tu empresa, con su ficha, sus condiciones y su historial." },
-          { name: "Fotos y documentos", text: "Subida desde el móvil y lista de lo que falta por completar." },
-        ],
-      },
-      {
-        title: "Previsto",
-        note: "Lo siguiente, antes de abrirlo a clientes.",
-        items: [
-          { name: "Adaptación a tu negocio", text: "Los datos, los nombres y los pasos que usa tu empresa, no los de otra." },
-          { name: "Oportunidades", text: "Qué busca cada cliente y qué le encaja de lo que ofreces." },
-          { name: "Ventas, agenda y citas", text: "Del primer contacto al cierre, con las tareas del día." },
-          { name: "Conexión con tu web", text: "Publicar desde el CRM y recibir cada solicitud como contacto." },
-        ],
-      },
+    works: [
+      { name: "Contactos", text: "Cada persona, en una sola ficha, con aviso de duplicados e historial." },
+      { name: "Equipo y permisos", text: "Altas por invitación. Cada persona ve y edita lo que le corresponde." },
+      { name: "Fotos y documentos", text: "Se suben también desde el móvil, y cada documento queda guardado en su ficha." },
+      { name: "Buscador y vistas", text: "Encuentra cualquier ficha desde un solo sitio y guarda las listas que más usas." },
+      { name: "Registro de actividad", text: "Quién cambió qué, y cuándo." },
+      { name: "Acceso seguro", text: "Doble verificación, y los datos de cada empresa, separados de los demás." },
     ],
+    next: "Adaptar los datos, los nombres y los pasos a cada negocio, el catálogo de lo que ofreces, las oportunidades, las ventas y la agenda, y la conexión con tu web.",
   },
 ];
 
@@ -83,7 +65,7 @@ export const productContactHref = (p: Product) => `/contacto?interes=${p.slug}`;
 
 /**
  * «Cómo funciona» (/software): una solicitud, de principio a fin. `built` dice si
- * ese paso ya funciona en desarrollo; tiene que cuadrar con `progress`.
+ * ese paso ya funciona; tiene que cuadrar con `works`.
  */
 export const HOW_STEPS: { title: string; text: string; built: boolean }[] = [
   { title: "Te escriben desde tu web.", text: "La solicitud entra sola en el CRM. Nadie tiene que copiarla de un correo.", built: false },

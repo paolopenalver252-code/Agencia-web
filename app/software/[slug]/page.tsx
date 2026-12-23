@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const p = PRODUCTS.find((x) => x.slug === slug);
   if (!p) return {};
-  return pageMetadata({ title: `${p.name.replace("Potenaris ", "")} para empresas, en desarrollo`, description: `${p.claim} ${p.summary}`, path: productHref(p) });
+  return pageMetadata({ title: `${p.name.replace("Potenaris ", "")} para empresas, en acceso anticipado`, description: `${p.claim} ${p.summary}`, path: productHref(p) });
 }
 
 /** Pantalla de cada producto. Un producto nuevo añade aquí la suya. */
@@ -75,37 +75,31 @@ export default async function ProductPage({ params }: Props) {
         <div className="shell">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
             <h2 id="estado-title" className="d-2 lg:col-span-7">
-              En qué punto está.
+              Lo que ya hace.
             </h2>
             <p className="t-lead text-ink-soft lg:col-span-5">
-              Todavía no está a la venta. Este es el estado real en {p.updated}, no un catálogo de funciones.
+              Buscamos las primeras empresas. Te lo enseñamos funcionando y vemos juntos cómo encaja en tu negocio.
             </p>
           </div>
 
-          <div className="mt-8 md:mt-16">
-            {p.progress.map((group) => (
-              <div key={group.title} className="grid grid-cols-1 gap-x-10 gap-y-5 border-t border-line-strong py-7 md:py-10 lg:grid-cols-12" data-reveal>
-                <div className="lg:col-span-4">
-                  <h3 className="d-4">{group.title}</h3>
-                  <p className="mt-2 text-ink-soft">{group.note}</p>
-                </div>
-                <dl className="grid grid-cols-1 gap-x-10 gap-y-7 max-md:gap-y-4 sm:grid-cols-2 lg:col-span-8">
-                  {group.items.map((item) => (
-                    <div key={item.name}>
-                      <dt className="t-h4">{item.name}</dt>
-                      <dd className="mt-1.5 text-ink-soft max-md:mt-0.5">{item.text}</dd>
-                    </div>
-                  ))}
-                </dl>
+          <dl className="mt-8 grid grid-cols-1 gap-x-10 border-t border-line-strong sm:grid-cols-2 md:mt-16 lg:grid-cols-3" data-reveal>
+            {p.works.map((item) => (
+              <div key={item.name} className="border-b border-line-strong py-5 md:py-8">
+                <dt className="d-4">{item.name}</dt>
+                <dd className="mt-2 max-w-[38ch] text-ink-soft">{item.text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
+          <p className="mt-7 max-w-[72ch] text-ink-soft md:mt-10">
+            <strong className="font-semibold text-ink">Lo siguiente:</strong> {p.next.charAt(0).toLowerCase() + p.next.slice(1)}{" "}
+            <span className="text-muted">Estado en {p.updated}.</span>
+          </p>
         </div>
       </section>
 
       <FinalCta
         title="Cuéntanos cómo trabaja tu empresa."
-        lead="Te respondemos personalmente, te contamos cómo avanza y te avisamos cuando haya una demostración que enseñarte."
+        lead="Te respondemos personalmente, te lo enseñamos funcionando y te decimos con claridad qué hace ya y qué faltaría en tu caso."
         href={productContactHref(p)}
         action="Solicitar información"
       />

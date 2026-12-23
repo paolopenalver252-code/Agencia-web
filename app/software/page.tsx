@@ -11,7 +11,7 @@ import scene from "@/public/images/escenarios/crm.webp";
 export const metadata = pageMetadata({
   title: "Software propio y CRM para empresas",
   description:
-    "Potenaris desarrolla su propio software. El primero, un CRM pensado para adaptarse a cada negocio, está en desarrollo: qué hace, cómo va y cómo pedir información.",
+    "Potenaris hace su propio software. El primero, un CRM pensado para adaptarse a cada negocio, en acceso anticipado: qué hace ya, qué viene después y cómo verlo.",
   path: "/software",
 });
 
@@ -65,7 +65,7 @@ export default function SoftwarePage() {
             className="mt-8 aspect-[4/3] md:mt-10 md:aspect-[16/9]"
             position="22% 55%"
           />
-          <p className="t-small mt-4 text-muted">Pantalla en desarrollo. Los nombres y los datos son ficticios.</p>
+          <p className="t-small mt-4 text-muted">Pantalla de muestra. Los nombres y los datos son ficticios.</p>
         </div>
       </section>
 

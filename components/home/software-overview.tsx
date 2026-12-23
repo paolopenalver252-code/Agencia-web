@@ -32,8 +32,8 @@ export function SoftwareOverview() {
           <div className="lg:col-span-7">
             <h3 className="d-3">{crm.name}</h3>
             <p className="mt-3 max-w-[56ch] text-muted">
-              {crm.claim} {STATUS_LABEL[crm.status]}: aún no se vende.{" "}
-              <span className="max-md:hidden">Pide información y te avisaremos cuando haya una demostración. </span>
+              {crm.claim} {STATUS_LABEL[crm.status]}: buscamos las primeras empresas.{" "}
+              <span className="max-md:hidden">Pide información y te lo enseñamos funcionando. </span>
               <span className="max-md:mt-2 max-md:block max-md:text-[0.875rem]">Los datos de la imagen son ficticios.</span>
             </p>
           </div>

@@ -83,7 +83,7 @@ export function CrmScreen({ className, inverse = false }: { className?: string; 
         </div>
       </div>
       <figcaption className={cn("t-small mt-4", inverse ? "text-white/80" : "text-muted")}>
-        Pantalla de Contactos, en desarrollo. Los nombres y los datos son ficticios.
+        Pantalla de muestra: Contactos. Los nombres y los datos son ficticios.
       </figcaption>
     </figure>
   );

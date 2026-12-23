@@ -1,11 +1,12 @@
 import { Mark } from "@/components/brand/mark";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
+import { PRODUCTS, productContactHref } from "@/lib/content/software";
 import { whatsappHref } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Acceso de clientes",
-  description: "El acceso al software de Potenaris todavía no está abierto.",
+  description: "El acceso al software de Potenaris es por invitación.",
   path: "/acceso",
   noindex: true,
 });
@@ -21,15 +22,15 @@ export default function AccesoPage() {
       <div className="shell">
         <Mark className="rise-in h-16 md:h-24" />
         <h1 id="acceso-title" className="d-1 rise-in mt-10 max-w-[13ch]">
-          El acceso de clientes aún no está abierto.
+          Acceso con invitación.
         </h1>
         <p className="t-lead rise-in mt-6 max-w-[52ch] text-ink-soft">
-          Desde aquí entrarás a app.potenaris.com con tu cuenta, al espacio de tu empresa y al software que tengas contratado.
-          Se abrirá con el primer producto, Potenaris CRM, que está en desarrollo.
+          Potenaris CRM está en acceso anticipado, solo para empresas invitadas. Estamos preparando la entrada en
+          app.potenaris.com para las primeras. Si quieres ser una de ellas, escríbenos y te lo enseñamos.
         </p>
         <div className="rise-in mt-9 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-          <Button href="/software/crm" size="lg" arrow>
-            Ver cómo va el CRM
+          <Button href={productContactHref(PRODUCTS[0])} size="lg" arrow>
+            Solicitar información
           </Button>
           <Button href={whatsappHref()} external size="lg" variant="secondary" arrow="external">
             Ya soy cliente, necesito ayuda

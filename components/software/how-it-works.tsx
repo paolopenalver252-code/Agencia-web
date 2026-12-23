@@ -13,7 +13,7 @@ function State({ built }: { built: boolean }) {
   return (
     <span className="t-small inline-flex items-center gap-2 text-muted">
       <span aria-hidden className={cn("size-2 rounded-full border border-brand", built && "bg-brand")} />
-      {built ? "Construido" : "Previsto"}
+      {built ? "Ya funciona" : "Lo siguiente"}
     </span>
   );
 }
@@ -54,8 +54,8 @@ export function HowItWorks() {
             <Words>Así funciona.</Words>
           </h2>
           <p className="t-lead max-w-[42ch] text-muted lg:col-span-5 lg:col-start-8" data-reveal>
-            El recorrido de una solicitud, desde que te escriben hasta que la atiendes. Como aún está en desarrollo, cada
-            paso dice si ya está construido.
+            El recorrido de una solicitud, desde que te escriben hasta que la atiendes. Cada paso dice si ya
+            funciona o si es lo siguiente que hacemos.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export function HowItWorks() {
         <div className="mt-7 flex flex-col gap-3 md:mt-10 md:flex-row md:items-center md:justify-between">
           <p className="t-small text-muted">Pantallas de muestra. Los nombres y los datos son ficticios.</p>
           <Link href={`${productHref(PRODUCTS[0])}#estado-title`} className="group inline-flex items-center gap-2.5 self-start font-medium max-md:min-h-12">
-            <span className="link-line">En qué punto está el CRM</span>
+            <span className="link-line">Qué hace ya el CRM</span>
             <Arrow className="arrow-nudge" />
           </Link>
         </div>
